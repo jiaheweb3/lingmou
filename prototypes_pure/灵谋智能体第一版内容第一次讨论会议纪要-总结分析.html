@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵谋智能体第一版内容第一次讨论会议纪要 - 总结分析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f111a;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar {
+            width: 250px;
+            background: rgba(255,255,255,0.02);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .sidebar-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 0 8px;
+            margin-bottom: 28px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+        .nav-item.active {
+            background: rgba(0,229,255,0.1);
+            color: #00e5ff;
+            border-right: 3px solid #00e5ff;
+            border-radius: 10px 0 0 10px;
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 0;
+        }
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .header-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 28px 32px;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .overview-box {
+            padding: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: 0.25s;
+        }
+        .overview-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .overview-value {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .overview-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+        .detail-panel {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-card,
+        .section-card,
+        .signal-card,
+        .split-card,
+        .priority-card,
+        .quote-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+        }
+        .section-card { scroll-margin-top: 24px; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            padding: 0;
+        }
+        .section-kicker {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .lead-paragraph,
+        .body-paragraph,
+        .priority-card p,
+        .signal-card p,
+        .split-card p,
+        .panel-card p,
+        .quote-card p {
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .body-paragraph + .body-paragraph { margin-top: 12px; }
+        .summary-list,
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        .signal-grid,
+        .priority-grid,
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .priority-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .signal-card h4,
+        .priority-card h4,
+        .split-card h4,
+        .quote-card h4 {
+            margin: 0 0 10px 0;
+            color: #fff;
+            font-size: 15px;
+        }
+        .signal-meta,
+        .priority-meta,
+        .split-meta,
+        .quote-meta {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .split-card { height: 100%; }
+        .price-table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+            background: rgba(255,255,255,0.01);
+        }
+        th, td {
+            padding: 14px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            vertical-align: top;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        th {
+            background: rgba(12,18,28,0.96);
+            color: #fff;
+            font-weight: 600;
+        }
+        td { color: #dbe4ef; }
+        .label-tag {
+            display: inline-flex;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .tag-high { background: rgba(0,229,255,0.12); color: var(--primary); border-color: rgba(0,229,255,0.25); }
+        .tag-mid { background: rgba(16,185,129,0.12); color: var(--success); border-color: rgba(16,185,129,0.25); }
+        .tag-low { background: rgba(255,255,255,0.08); color: #dbe4ef; border-color: rgba(255,255,255,0.14); }
+        .tag-warn { background: rgba(255,51,102,0.12); color: var(--warning); border-color: rgba(255,51,102,0.25); }
+        .quote-card blockquote {
+            margin: 0;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.9;
+            font-weight: 500;
+        }
+        .quote-source {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        @media (max-width: 1500px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .detail-panel { position: static; }
+        }
+        @media (max-width: 1100px) {
+            .signal-grid,
+            .priority-grid,
+            .strategy-grid,
+            .priority-grid.three { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <div class="sidebar-subtitle">
+            灵谋智能体第一版内容第一次讨论会议纪要总结分析<br>
+            一次性整合：总结、判断、1.0内容范围、收费位、技术边界、下一步
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-item active" href="#summary"><span>📌</span> 一页结论</a></li>
+            <li><a class="nav-item" href="#problem"><span>🎯</span> 会议在解决什么</a></li>
+            <li><a class="nav-item" href="#framework"><span>🧱</span> 第一版主框架</a></li>
+            <li><a class="nav-item" href="#ip"><span>🎬</span> IP打造判断</a></li>
+            <li><a class="nav-item" href="#store"><span>📊</span> 门店分析判断</a></li>
+            <li><a class="nav-item" href="#business"><span>💰</span> 收费位设计</a></li>
+            <li><a class="nav-item" href="#boundary"><span>🧭</span> 技术与实现边界</a></li>
+            <li><a class="nav-item" href="#actions"><span>⚡</span> 下一步</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div>日期：2026-06-19</div>
+            <div>来源：第一次内容讨论会议纪要</div>
+            <div style="margin-top: 8px; color: var(--success);">用途：第一版内容与实现边界判断</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="title-wrap">
+                <div class="page-title">
+                    <span>灵谋智能体第一版内容第一次讨论会议纪要 · 总结分析</span>
+                </div>
+                <div class="page-meta">把这次会议一次性压成第一版内容策略包：主框架、模块判断、收费位、实现边界与下一步动作</div>
+            </div>
+            <div class="header-actions">
+                <div class="header-note">内容源：会议纪要 + 语义整理</div>
+                <a class="back-btn" href="../docs/灵谋智能体第一版内容第一次讨论会议纪要-总结分析.md">查看 Markdown 主稿</a>
+            </div>
+        </div>
+
+        <div class="content-scroll">
+            <div class="overview-grid">
+                <div class="overview-box">
+                    <div class="overview-label">当前主框架</div>
+                    <div class="overview-value">IP打造 / 沙龙 / 门店分析</div>
+                    <div class="overview-desc">会议里明确提出 1.0 先围绕这三个板块搭骨架。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">当前最成熟</div>
+                    <div class="overview-value">IP打造</div>
+                    <div class="overview-desc">信息采集、人设定位、30天计划、复盘节奏已经较完整。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">当前难点</div>
+                    <div class="overview-value">门店分析建议生成</div>
+                    <div class="overview-desc">难点不是算指标，而是如何把指标转成有用、可信的建议。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">1.0不该先做</div>
+                    <div class="overview-value">热点抓取 / 深度优化</div>
+                    <div class="overview-desc">这些能力复杂、昂贵、波动大，更适合做升级收费层。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">关键动作</div>
+                    <div class="overview-value">先定死输入、输出、收费位</div>
+                    <div class="overview-desc">不然做出来的只是壳，不是可卖的产品。</div>
+                </div>
+            </div>
+
+            <div class="layout">
+                <div class="main-column">
+                    <section class="section-card" id="summary">
+                        <div class="section-kicker">Summary</div>
+                        <div class="section-title">一页结论</div>
+                        <ul class="summary-list">
+                            <li><strong>这次会议不是在讨论完整产品，而是在讨论第一版到底先做哪几块内容、做到什么程度。</strong></li>
+                            <li><strong>当前已经形成的 1.0 主框架是：IP打造、沙龙、门店分析。</strong></li>
+                            <li><strong>IP打造不是文案工具，而是一条“采集 → 人设定位 → 30天计划 → 周期复盘”的内容经营链路。</strong></li>
+                            <li><strong>门店分析的难点不在导数据，而在如何把数据转成可信的诊断结论和行动建议。</strong></li>
+                            <li><strong>热点抓取、深度流量优化、复杂自动诊断不适合先放进 1.0 基础版。</strong></li>
+                            <li><strong>第一版必须区分体验入口、基础订阅能力和升级收费能力。</strong></li>
+                            <li><strong>当前最大的真实难点，是知识库、诊断规则、数据映射标准和收费结构，不是页面壳子。</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="problem">
+                        <div class="section-kicker">Problem</div>
+                        <div class="section-title">这次会议到底在解决什么问题</div>
+                        <p class="lead-paragraph">这次会议不是在讲“灵谋是什么”，而是在讲：灵谋第一版到底先做什么、怎么做、做到哪里停、哪些地方现在不能贪。</p>
+                        <p class="body-paragraph">所以这次纪要最重要的不是市场判断，而是产品和实现边界判断。会议的真实推进方向是：先把第一版主框架定住，再把每个板块的输入、输出、收费位、知识库依赖、实现难点定住，最后决定哪些是 1.0 先做，哪些是 2.0/升级版再做。</p>
+                    </section>
+
+                    <section class="section-card" id="framework">
+                        <div class="section-kicker">Framework</div>
+                        <div class="section-title">第一版主框架</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>IP打造</h4>
+                                <div class="signal-meta">当前最成熟的板块</div>
+                                <p>它不是单点生成器，而是一条完整的内容经营工作流：采集信息、定位人设、确定平台和风格、生成 30 天计划、再配合阶段性复盘与打卡。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>沙龙</h4>
+                                <div class="signal-meta">既定模块，但细节尚未成熟</div>
+                                <p>会议里沙龙被明确列为三大板块之一，但没有展开到能直接交付的程度。当前状态更适合保留为主模块，而不是立即重压开发。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>门店分析</h4>
+                                <div class="signal-meta">高价值，但复杂度高</div>
+                                <p>目标不是简单报表，而是导入现有门店系统数据后，形成基础诊断、预警和行动建议。这块价值很高，但实现依赖规则、知识库和字段映射能力。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>真正的 1.0 收口</h4>
+                                <div class="signal-meta">先做两条主线</div>
+                                <p>从成熟度来看，第一版最适合先收口在：IP打造 + 门店基础诊断。沙龙板块可以保留，但不宜成为当前交付重心。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="ip">
+                        <div class="section-kicker">IP Module</div>
+                        <div class="section-title">IP打造板块的产品判断</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>本质判断</h4>
+                                <div class="signal-meta">不是文案工具，而是内容经营链路</div>
+                                <p>IP打造已经被讨论成一整套流程：信息采集、人设/IP定位、平台选择、内容呈现方式、30天启动计划、执行跟踪与复盘。这是一个完整的内容经营产品，而不是单纯“出几条文案”。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>采集方式</h4>
+                                <div class="signal-meta">优先对话流</div>
+                                <p>会议里基本已经达成一致：更适合用对话流逐步采集，而不是一口气塞给老板娘一个复杂表单。这个判断是对的，能明显降低填表阻力。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>结果呈现</h4>
+                                <div class="signal-meta">方案 + 计划 + 跟踪页面</div>
+                                <p>最终不应只给一个回答，而应给出综合 IP 方案、30 天计划、打卡与执行记录页。只有这样，“月度订阅”才有长期留存的理由。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>当前不该先做</h4>
+                                <div class="signal-meta">实时热点抓取</div>
+                                <p>热点能力会增加技术复杂度、成本和不稳定性，而且未必适合所有账号。会议里把它后置到 2.0 或升级项，这是一个正确的收口判断。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="store">
+                        <div class="section-kicker">Store Diagnostics</div>
+                        <div class="section-title">门店分析板块的产品判断</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>最难的不是算指标</h4>
+                                <div class="split-meta">难点在“结论和建议”</div>
+                                <p>床效、人效、人头、人次、流水、消耗、预约到店率这些指标都能算，但算出来不值钱。值钱的是：为什么差、先抓什么、建议怎么写，才能让老板觉得这个系统真懂门店。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>数据导入前提</h4>
+                                <div class="split-meta">先跑字段映射机制</div>
+                                <p>不同门店系统导出的字段名、结构、语义都不一样。第一版必须先拿多个样例跑通“字段映射 + 归类 + 规则解释”，否则门店分析永远只是概念层。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>1.0 最合理边界</h4>
+                                <div class="split-meta">基础诊断 + 基础预警 + 基础建议</div>
+                                <p>第一版不该承诺自己是完整经营专家系统，更现实的边界是：能导数据、能识别关键问题、能出日报/周报、能给出第一层建议。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>日报/周报逻辑</h4>
+                                <div class="split-meta">先从稳定节奏做起</div>
+                                <p>会议已倾向于“每天看昨天”“每周做复盘”的节奏。这个模式比实时大屏更可行，也更适合作为第一版的基础交付方式。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="business">
+                        <div class="section-kicker">Business Model</div>
+                        <div class="section-title">收费位与商业化拆法</div>
+                        <div class="price-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>层级</th>
+                                        <th>应该放什么</th>
+                                        <th>为什么</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>体验入口</strong></td>
+                                        <td>基础内容方案、基础诊断示例、初步报告</td>
+                                        <td>先让老板娘看见“有东西”，建立信任和试用动机</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>基础订阅层</strong></td>
+                                        <td>IP打造主流程、30天计划、打卡跟踪、基础日报/周报、基础预警</td>
+                                        <td>这是月度订阅真正应该承载的稳定价值</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>升级收费层</strong></td>
+                                        <td>热点抓取增强、流量诊断优化、深度行动建议、特殊场景模板</td>
+                                        <td>把复杂、昂贵、不稳定但高感知的能力挂到升级层，保留二次收费空间</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="body-paragraph" style="margin-top:14px;"><strong>核心判断：</strong> 这次会议已经明确说明，不是所有能力都该一上来免费给足。第一版必须有体验入口、基础订阅能力和升级收费能力三层结构，否则就只有功能，没有商业模型。</p>
+                    </section>
+
+                    <section class="section-card" id="boundary">
+                        <div class="section-kicker">Boundary</div>
+                        <div class="section-title">技术与实现边界</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>当前真正要先定死的</h4>
+                                <div class="signal-meta">不是页面，而是 4 套机制</div>
+                                <p>1）对话流采集机制；2）知识库组织机制；3）数据导入与字段映射机制；4）结果呈现与订阅分层机制。没这四套，页面只是壳。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>当前最容易踩坑</h4>
+                                <div class="signal-meta">高估大模型，低估规则</div>
+                                <p>如果没有清楚的规则和知识库，大模型只会给你“像建议的建议”。第一版最忌讳的就是过早承诺复杂诊断、复杂热点系统和深度经营推演。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>不要先做什么</h4>
+                                <div class="signal-meta">先别做大而全壳子</div>
+                                <p>如果先把一个看起来很大的壳子搭起来，再回头补逻辑，最后大概率得到的是一个不好卖、也不好用的空壳。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>第一版更现实的说法</h4>
+                                <div class="signal-meta">老板娘内容经营助手 + 门店基础诊断助手</div>
+                                <p>当前最适合的表达，不是“完整经营系统”，而是先把内容经营和基础诊断两条主线打穿，再往后升级。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="actions">
+                        <div class="section-kicker">Actions</div>
+                        <div class="section-title">接下来最应该做什么</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>定死 1.0 范围</h4>
+                                <div class="signal-meta">先收口</div>
+                                <p>先把 1.0 只交付什么、哪些明确不进 1.0、哪些是升级收费项定死。不要边做边长，最后长成大而全。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>固化 IP 输入输出</h4>
+                                <div class="signal-meta">让流程可执行</div>
+                                <p>把用户输入什么、系统输出什么、哪些页面承接、哪些动作可跟踪全部写死，否则 IP 板块很容易重新变成“人工脑补”。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>拿真实数据样例跑门店分析</h4>
+                                <div class="signal-meta">这是关键验证动作</div>
+                                <p>没有真实数据样例测试，门店分析就永远停留在口头。先拿多个系统样例跑归类、映射和建议生成，这一步必须优先。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>暂缓深挖沙龙模块</h4>
+                                <div class="signal-meta">先不让它拖慢全局</div>
+                                <p>沙龙现在是既定方向，但成熟度不够。先保留模块地位，不急着当第一版主交付推进，否则只会拖慢整个 1.0 落地。</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                            <div class="pulse-dot"></div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">当前最重要的判断</div>
+                        </div>
+                        <p><strong>高确定性结论：</strong> 这次会议最重要的成果，不是又增加了很多想法，而是把灵谋第一版更现实地收口成“IP打造 + 门店基础诊断”两条最先能落地的主线。</p>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>真正成熟的部分：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>IP打造信息采集结构</li>
+                                <li>人设 / 平台 / 内容方向设计</li>
+                                <li>30天计划框架</li>
+                                <li>打卡与阶段复盘逻辑</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>现在不该贪的部分：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>实时热点抓取</li>
+                                <li>深度流量优化</li>
+                                <li>复杂自动诊断</li>
+                                <li>大而全经营专家系统</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-card footer-note">
+                        这页负责把这次会议压成“第一版内容范围 + 收费位 + 实现边界”的完整分析包。它不是完整商业计划书，而是 1.0 内容策略判断稿。
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

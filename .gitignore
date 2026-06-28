@@ -1,0 +1,6 @@
+prototypes_pure/node_modules/
+artifacts/
+docs/
+scripts/
+.handoff/
+.DS_Store

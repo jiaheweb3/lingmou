@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>客服运营与人工接管管理 - 灵谋AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-badge">C</div>
+      <div>
+        <div class="admin-brand-title">客服运营与接管</div>
+        <div class="admin-brand-sub">知识命中、升级规则、人工闭环</div>
+      </div>
+    </div>
+    <div class="admin-footer">
+      <div>面向平台管理员</div>
+      <div style="margin-top:6px; color:#c4b5fd;">先管后台治理，不先展开手机端聊天页</div>
+      <a class="admin-back" href="场景演示_平台管理台.html">返回平台管理台 →</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <div class="admin-page-title">客服运营与人工接管</div>
+        <div class="admin-page-sub">围绕门店服务项目、客户可接受服务、客服基础信息与高风险场景做后台治理。</div>
+      </div>
+    </header>
+
+    <section class="admin-workspace" id="cs-page"></section>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    function table(rows, headers) {
+      const head = headers.map(h => `<th>${h}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+      return `<table class="admin-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function render() {
+      const admin = lmDB.get().admin;
+      const autoHandled = admin.backendStats.aiHandled;
+      const manualHandled = admin.backendStats.manualHandled;
+      const autoRate = Math.round(autoHandled / (autoHandled + manualHandled) * 100);
+
+      document.getElementById('cs-page').innerHTML = `
+        <div class="grid-2">
+          <div class="admin-card good">
+            <div class="admin-card-label">自动处理占比</div>
+            <div class="admin-card-value">${autoRate}%</div>
+            <div class="admin-card-hint">当前演示数据已接近 90% 自动答复目标，但极端场景必须升级人工。</div>
+          </div>
+          <div class="admin-card warn">
+            <div class="admin-card-label">今日人工接管</div>
+            <div class="admin-card-value">${manualHandled}</div>
+            <div class="admin-card-hint">投诉、退款、主动要人工等场景直接进入人工接管队列。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">自动回复次数</div>
+            <div class="admin-card-value">${admin.backendStats.autoReplies}</div>
+            <div class="admin-card-hint">高频问答由门店知识库和规则兜底自动处理。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">升级关键字</div>
+            <div class="admin-card-value">4类</div>
+            <div class="admin-card-hint">退款 / 投诉 / 毁容 / 主动要求人工。</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">门店客服接入配置</div>
+            ${table(
+              admin.customerServiceConfigs.map(item => [
+                item.store,
+                item.channel,
+                `<span class="chip ${item.status === '已绑定' ? 'ok' : 'warn'}">${item.status}</span>`,
+                item.replyModel,
+                item.manualThreshold
+              ]),
+              ['门店', '渠道', '状态', '回复模型', '人工阈值']
+            )}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">升级规则</div>
+            ${table(
+              admin.customerServiceEscalations.map(item => [
+                item.name,
+                item.severity,
+                item.autoAction,
+                item.latest,
+                item.count
+              ]),
+              ['场景', '等级', '自动动作', '最近触发', '次数']
+            )}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">人工接管队列</div>
+            ${table(
+              admin.customerServiceHandoffs.map(item => [
+                item.customer,
+                item.store,
+                item.assignee,
+                item.reason,
+                `<span class="chip ${item.status === '已接管' ? 'ok' : 'warn'}">${item.status}</span>`,
+                item.time
+              ]),
+              ['客户', '门店', '接管人', '原因', '状态', '时间']
+            )}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">后台治理重点</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>高频问答命中优化</span><span class="chip ok">持续迭代</span></div>
+              <div class="admin-list-item"><span>门店专属服务边界控制</span><span class="chip ok">按店配置</span></div>
+              <div class="admin-list-item"><span>退款/投诉极端场景升级</span><span class="chip warn">强制人工</span></div>
+              <div class="admin-list-item"><span>接管结果回流知识库与记忆</span><span class="chip ok">闭环</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('lmDB_updated', render);
+  </script>
+</body>
+</html>

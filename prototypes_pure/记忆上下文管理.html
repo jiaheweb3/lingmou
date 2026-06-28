@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>记忆上下文管理 - 灵谋AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-badge">M</div>
+      <div>
+        <div class="admin-brand-title">记忆上下文</div>
+        <div class="admin-brand-sub">快照、会话、产物关系</div>
+      </div>
+    </div>
+    <div class="admin-footer">
+      <div>面向平台管理员</div>
+      <div style="margin-top:6px; color:#c4b5fd;">看沉淀、看可复用、看归档，不做泛化记忆中台</div>
+      <a class="admin-back" href="场景演示_平台管理台.html">返回平台管理台 →</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <div class="admin-page-title">记忆与上下文</div>
+        <div class="admin-page-sub">管理门店快照、IP画像、人工接管闭环记录与后续工作流引用关系。</div>
+      </div>
+    </header>
+
+    <section class="admin-workspace" id="memory-page"></section>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    function table(rows, headers) {
+      const head = headers.map(h => `<th>${h}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+      return `<table class="admin-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function render() {
+      const db = lmDB.get();
+      const memory = db.admin.memoryContexts;
+      const sessions = db.history.sessions;
+      const snapshot = db.storeSnapshotContext;
+
+      document.getElementById('memory-page').innerHTML = `
+        <div class="grid-2">
+          <div class="admin-card good">
+            <div class="admin-card-label">当前有效记忆</div>
+            <div class="admin-card-value">${memory.length}</div>
+            <div class="admin-card-hint">可被后续智能体和客服流程直接引用的上下文资产。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">历史产物</div>
+            <div class="admin-card-value">${sessions.length}</div>
+            <div class="admin-card-hint">门店分析、IP、沙龙方案等结构化结果。</div>
+          </div>
+          <div class="admin-card warn">
+            <div class="admin-card-label">需人工回看</div>
+            <div class="admin-card-value">1</div>
+            <div class="admin-card-hint">人工接管类记录需要确认是否继续沉淀到客服知识。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">最近快照周期</div>
+            <div class="admin-card-value">${snapshot.period}</div>
+            <div class="admin-card-hint">供沙龙和客服策略判断的门店经营快照。</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">记忆资产清单</div>
+            ${table(
+              memory.map(item => [
+                item.name,
+                item.type,
+                `<span class="chip ${item.status === '可用' ? 'ok' : 'warn'}">${item.status}</span>`,
+                item.period,
+                item.summary
+              ]),
+              ['名称', '类型', '状态', '周期', '说明']
+            )}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">上下文引用关系</div>
+            ${table([
+              ['门店分析快照', '沙龙智能体 / 客服回复策略', '复用经营阶段、预警、客户状态'],
+              ['IP画像', '内容策划 / 平台提示词', '复用人设、风格、表达边界'],
+              ['人工接管闭环', '客服知识优化 / 审计', '回流敏感场景与人工结果'],
+              ['历史产物', '回看与二次生成', '避免重复采集与上下文断裂']
+            ], ['来源', '被谁引用', '引用内容'])}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">当前门店快照摘要</div>
+            <div style="color:#fff; font-size:13px; line-height:1.9;">
+              快照周期：${snapshot.period}<br>
+              核心预警：${snapshot.alerts.join(' / ')}<br>
+              推荐动作：${snapshot.actions.join(' / ')}
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">治理动作</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>过期快照定期归档</span><span class="chip ok">已启用</span></div>
+              <div class="admin-list-item"><span>高风险客服记录单独留痕</span><span class="chip warn">严格保留</span></div>
+              <div class="admin-list-item"><span>上下文冲突时以最新门店事实为准</span><span class="chip ok">已约束</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('lmDB_updated', render);
+  </script>
+</body>
+</html>

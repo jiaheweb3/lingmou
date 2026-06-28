@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵谋AI - 智能体经济与微信AI趋势综合分析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f111a;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar {
+            width: 260px;
+            background: rgba(255,255,255,0.02);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .sidebar-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 0 8px;
+            margin-bottom: 28px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+        .nav-item.active {
+            background: rgba(0,229,255,0.1);
+            color: #00e5ff;
+            border-right: 3px solid #00e5ff;
+            border-radius: 10px 0 0 10px;
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 0;
+        }
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .header-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 28px 32px;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .overview-box {
+            padding: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: 0.25s;
+        }
+        .overview-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .overview-value {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .overview-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+        .detail-panel {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-card,
+        .section-card,
+        .signal-card,
+        .split-card,
+        .quote-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+        }
+        .section-card { scroll-margin-top: 24px; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            padding: 0;
+        }
+        .section-kicker {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .lead-paragraph,
+        .body-paragraph,
+        .signal-card p,
+        .split-card p,
+        .panel-card p,
+        .quote-card p {
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .body-paragraph + .body-paragraph { margin-top: 12px; }
+        .summary-list,
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        .signal-grid,
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .signal-card h4,
+        .split-card h4,
+        .quote-card h4 {
+            margin: 0 0 10px 0;
+            color: #fff;
+            font-size: 15px;
+        }
+        .signal-meta,
+        .split-meta,
+        .quote-meta {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .quote-card blockquote {
+            margin: 0;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.9;
+            font-weight: 500;
+        }
+        .quote-source {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        @media (max-width: 1500px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .detail-panel { position: static; }
+        }
+        @media (max-width: 1100px) {
+            .signal-grid,
+            .strategy-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <div class="sidebar-subtitle">
+            智能体经济与微信AI趋势综合分析<br>
+            一次性整合：三篇文章总结、趋势判断、项目启发与产品规划建议
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-item active" href="#summary"><span>📌</span> 一页结论</a></li>
+            <li><a class="nav-item" href="#articles"><span>📚</span> 三篇文章在讲什么</a></li>
+            <li><a class="nav-item" href="#trend"><span>🌍</span> 总趋势判断</a></li>
+            <li><a class="nav-item" href="#future"><span>🚀</span> 对未来世界的判断</a></li>
+            <li><a class="nav-item" href="#lingmou"><span>🧠</span> 结合灵谋项目分析</a></li>
+            <li><a class="nav-item" href="#insight"><span>💡</span> 对灵谋的直接启发</a></li>
+            <li><a class="nav-item" href="#planning"><span>🧭</span> 产品规划建议</a></li>
+            <li><a class="nav-item" href="#closing"><span>⚡</span> 最终收口</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div>日期：2026-06-21</div>
+            <div>来源：三篇 PDF 文章精读</div>
+            <div style="margin-top: 8px; color: var(--success);">用途：趋势判断 / 项目规划 / 战略对齐</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="title-wrap">
+                <div class="page-title">
+                    <span>灵谋AI · 智能体经济与微信AI趋势综合分析</span>
+                </div>
+                <div class="page-meta">基于三篇文章精读，提炼智能体互联网、平台迁移、微信AI入口变化与灵谋AI项目机会</div>
+            </div>
+            <div class="header-actions">
+                <div class="header-note">低 agent 模式完成</div>
+                <a class="back-btn" href="../docs/灵谋AI-智能体经济与微信AI趋势综合分析-v1.0.md">查看 Markdown 主稿</a>
+            </div>
+        </div>
+
+        <div class="content-scroll">
+            <div class="overview-grid">
+                <div class="overview-box">
+                    <div class="overview-label">大趋势</div>
+                    <div class="overview-value">智能体重写入口</div>
+                    <div class="overview-desc">用户从“点页面”逐步转向“表达意图”，智能体成为新的调用层。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">平台变化</div>
+                    <div class="overview-value">暗流量与协议层崛起</div>
+                    <div class="overview-desc">显性流量、超级前台和封闭围墙会被削弱，但不会一夜消失。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">微信信号</div>
+                    <div class="overview-value">AI 已进高频入口</div>
+                    <div class="overview-desc">消息、聊天、转发、公众号、小程序、小店开始被统一到 AI 调用层里。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">对灵谋的核心启发</div>
+                    <div class="overview-value">做需求侧经营代理</div>
+                    <div class="overview-desc">灵谋未来值钱的不是写内容，而是代表老板娘调度经营动作。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">当前最该做</div>
+                    <div class="overview-value">先做可信代理</div>
+                    <div class="overview-desc">不是先追全自动，而是先做角色代理、记忆沉淀和闭环执行。</div>
+                </div>
+            </div>
+
+            <div class="layout">
+                <div class="main-column">
+                    <section class="section-card" id="summary">
+                        <div class="section-kicker">Summary</div>
+                        <div class="section-title">一页结论</div>
+                        <ul class="summary-list">
+                            <li><strong>互联网正在从“人操作平台”转向“智能体代表人去理解、筛选、决策、调用和执行”。</strong></li>
+                            <li><strong>平台的中心性不会立刻消失，但入口、流量、推荐、交易和用户关系都会被智能体重写。</strong></li>
+                            <li><strong>内容的价值会从“被人刷到”转向“被智能体调用”。</strong></li>
+                            <li><strong>品牌和企业未来的竞争力，会越来越取决于自己能不能被AI识别、理解、推荐和执行。</strong></li>
+                            <li><strong>微信AI的出现，说明超级App已经开始把AI塞进高频入口，这场入口战争不是未来，是现在。</strong></li>
+                            <li><strong>对灵谋来说，真正的机会不是做一个美业AI工具，而是成为门店老板娘的智能经营代理系统。</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="articles">
+                        <div class="section-kicker">Articles</div>
+                        <div class="section-title">三篇文章分别讲了什么</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>《论智能体互联网的崛起》</h4>
+                                <div class="signal-meta">宏观框架</div>
+                                <p>这篇文章建立了一整套结构化逻辑：平台互联网为什么强、智能基础设施为什么会冲击平台、智能平权/暗流量/开放协议为什么重要，以及为什么需求侧智能体会成为更具颠覆性的商业模式。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>《智能体经济战略前瞻》</h4>
+                                <div class="signal-meta">创业与产业路径</div>
+                                <p>这篇文章最关键的贡献，是区分了“模型即产品”和“智能体即生态”两条路，强调真正长期有价值的不是模型演示，而是围绕智能体形成的生态、飞轮和场景闭环。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>《微信AI，真的来了！》</h4>
+                                <div class="signal-meta">现实入口变化</div>
+                                <p>这篇文章不是理论文，而是入口变化的现实证据。微信 AI 已经开始出现在消息列表、聊天工具栏、转发入口，并尝试打通公众号、小程序、视频号、小店和聊天场景。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>三篇合起来的意思</h4>
+                                <div class="signal-meta">趋势已经从理论进入产品竞争</div>
+                                <p>前两篇解决“为什么会发生”，第三篇解决“它已经开始怎么发生”。这意味着智能体互联网不再只是未来宏大叙事，而是已经进入真实平台和产品竞争阶段。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="trend">
+                        <div class="section-kicker">Trend</div>
+                        <div class="section-title">把三篇文章合起来看：真正的总趋势是什么</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>用户界面会退化，意图入口会上升</h4>
+                                <div class="split-meta">从页面跳转到意图表达</div>
+                                <p>未来越来越多的任务，不再以“打开 App → 找入口 → 点按钮”为中心，而是以“表达意图 → 智能体调用内容、工具和服务 → 返回结果或执行动作”为中心。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>流量会变暗，但不会消失</h4>
+                                <div class="split-meta">显性点击流量向后台调用迁移</div>
+                                <p>很多关键流量将不再出现在传统统计面板里，而会出现在智能体筛选、工具组合、协议调用和后台互动中。流量不消失，只是从显性转向暗面。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>平台价值会从“拥有流量”转向“谁代表需求”</h4>
+                                <div class="split-meta">需求代理权上升</div>
+                                <p>平台过去最强的是掌握入口和匹配规则，智能体时代最关键的变化是：用户意图的代表权开始从平台手里松动，转向需求侧智能体。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>工具会商品化，场景会升值</h4>
+                                <div class="split-meta">工具能力越来越不稀缺</div>
+                                <p>当模型、协议、基础工具越来越通用，真正稀缺的会变成场景定义、角色代理、数据沉淀、执行链路和信任闭环。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="future">
+                        <div class="section-kicker">Future</div>
+                        <div class="section-title">对未来世界的趋势判断</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>未来 3 年</h4>
+                                <div class="signal-meta">智能体先嵌入，不先统治</div>
+                                <p>最现实的趋势不是人人都抛弃 App 去用独立 Agent，而是微信、电商、办公套件、SaaS、CRM 先把 AI 嵌入高频场景，让智能体成为操作层。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>未来 3~5 年</h4>
+                                <div class="signal-meta">平台与智能体长期博弈</div>
+                                <p>平台不会主动放弃数据、交易和用户关系，所以未来几年不是“平台消失”，而是平台和智能体之间持续拉扯、部分开放、部分对抗。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>未来 5 年</h4>
+                                <div class="signal-meta">垂直需求侧智能体先成熟</div>
+                                <p>最先跑出来的不会是万能入口，而会是高频、高痛、可闭环、强角色的场景智能体，例如销售助手、经营助手、客服助手、私域运营助手、医疗助手等。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>品牌与企业会被重新定义</h4>
+                                <div class="signal-meta">“可被调用性”变成新竞争维度</div>
+                                <p>未来一个品牌值不值钱，不只是看曝光和 GMV，还要看它能不能被 AI 理解、推荐、调用和持续复用。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="lingmou">
+                        <div class="section-kicker">Lingmou</div>
+                        <div class="section-title">结合灵谋项目：你们现在站在哪个位置</div>
+                        <p class="lead-paragraph">灵谋天然不是模型产品，而更接近“场景智能体”与“需求侧经营代理”的雏形。这是你们最大的机会，也是你们最容易误判的地方。</p>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>灵谋不是模型产品</h4>
+                                <div class="signal-meta">这是好事</div>
+                                <p>你们做的不是通用模型、编程代理或大模型底座，而是围绕老板娘、店长、门店内容、客户承接、员工训练和经营动作的场景系统。这更接近需求侧智能体。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>灵谋最有机会的角色</h4>
+                                <div class="signal-meta">经营代理，而不是平台</div>
+                                <p>你们当前最有机会扮演的角色，不是“平台”，而是老板娘的经营代理、店长的执行代理、门店的内容代理和客户承接代理。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>灵谋与微信AI的关系</h4>
+                                <div class="signal-meta">不是替代，而是耦合</div>
+                                <p>微信 AI 的出现说明灵谋不能只把自己理解成独立 App 或网页工具。未来灵谋要思考自己如何嵌进公众号、视频号、小程序、企微、聊天和私域链路中。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>灵谋未来的真正护城河</h4>
+                                <div class="signal-meta">长期代理关系</div>
+                                <p>真正值钱的，不是写文案本身，而是围绕老板娘 / 店长 / 门店经营建立长期代理关系：记忆、上下文、动作闭环、数据回流和持续优化。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="insight">
+                        <div class="section-kicker">Insight</div>
+                        <div class="section-title">这三篇文章对灵谋最直接的启发</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>启发一：不要做工具箱，要做角色驱动的系统</h4>
+                                <div class="signal-meta">功能只是实现方式，角色才是组织方式</div>
+                                <p>如果灵谋只是内容工具、诊断工具、CRM 工具、课程工具的拼盘，最后会碎掉。你们真正应该组织成内容策划官、智能客服、经营管家、老板参谋、员工教练这些角色。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>启发二：第一版必须从高频、高痛、可闭环的动作切</h4>
+                                <div class="signal-meta">不是功能最多的赢，而是最先闭环的赢</div>
+                                <p>今天发什么、哪个客户该跟、哪些客户要回访、今天门店该关注什么，这些才是最容易闭环和持续产生价值的动作。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>启发三：必须建设自己的“智能飞轮”</h4>
+                                <div class="signal-meta">不能只借外部模型能力</div>
+                                <p>你们要逐步沉淀门店结构化数据、老板人设、客户互动、内容结果、经营动作结果，再把这些东西转成规则、模板、小模型和任务链路。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>启发四：微信不是渠道，而是未来基础设施</h4>
+                                <div class="signal-meta">高频动作天然就在微信里</div>
+                                <p>未来灵谋不能只做“系统内部能力”，必须围绕微信生态去设计接口层、提醒链路、内容调用链路和私域承接链路。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>启发五：先做可信代理，再增加自动化</h4>
+                                <div class="signal-meta">不要一步到位追全自动</div>
+                                <p>你们现在该追求的是老板愿意信、员工愿意用、客户不反感、建议能解释、动作能闭环，而不是一口气承诺全自动经营。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>启发六：未来内容价值会转向“可被调用性”</h4>
+                                <div class="signal-meta">不只是被人看到，而是被AI调度</div>
+                                <p>这对灵谋的内容系统意味着，未来内容不只是给用户看，还要能被系统理解、拆解、推荐、组合和复用。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="planning">
+                        <div class="section-kicker">Planning</div>
+                        <div class="section-title">对灵谋未来产品规划的具体建议</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>定位建议</h4>
+                                <div class="split-meta">老板娘的智能经营代理系统</div>
+                                <p>建议把灵谋的定位进一步升级为：门店老板娘的智能经营代理系统。比“AI 工具”“AI 智囊团”更进一步的，是“代理系统”——强调代表意图、调度资源、持续服务。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>产品结构建议</h4>
+                                <div class="split-meta">角色层 / 任务层 / 飞轮层</div>
+                                <p>未来产品应至少拆成三层：前台角色层（老板参谋、内容策划官、智能客服等），任务与工作流层（计划、回访、诊断、日报周报、训练任务），知识与智能飞轮层（门店知识、客户画像、内容效果、动作结果沉淀）。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>阶段策略建议</h4>
+                                <div class="split-meta">先收口，再补闭环，再做代理系统</div>
+                                <p>现在先收口在内容策划官、基础老板工作台、基础客户承接 / 回访；下一步补经营闭环；再逐步进入角色协同、微信生态嵌入和更稳的私有飞轮。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>平台与生态建议</h4>
+                                <div class="split-meta">不能只看成独立产品</div>
+                                <p>要开始明确：什么能力在网页端，什么能力在微信里，什么能力在企微里，什么能力通过提醒、日程、表格、回访等方式触发。灵谋最终要成为门店经营世界里的智能接口层。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="closing">
+                        <div class="section-kicker">Closing</div>
+                        <div class="section-title">最终收口</div>
+                        <p class="lead-paragraph">三篇文章合起来告诉我们的，不是“AI 会越来越强”这么简单，而是“入口、流量、平台、品牌、经营和用户关系都在被智能体重写”。</p>
+                        <p class="body-paragraph"><strong>对灵谋来说，真正的机会不是做一个美业 AI 工具，</strong>而是率先成为门店老板娘的智能经营代理系统。</p>
+                        <p class="body-paragraph">如果方向做对，灵谋未来不是只卖“更会写内容”，而是占住门店经营在智能体时代的一层关键接口；如果方向做错，就会滑回工具拼盘或普通 SaaS 的老路。</p>
+                    </section>
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                            <div class="pulse-dot"></div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">最重要的判断</div>
+                        </div>
+                        <p><strong>高确定性结论：</strong> 智能体时代，真正值钱的不是模型能力本身，而是“谁代表需求、谁能调度场景、谁能持续闭环”。</p>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>对灵谋最关键的要求：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>不要做成功能拼盘</li>
+                                <li>不要只卖内容生成</li>
+                                <li>不要先追全自动</li>
+                                <li>先做角色级可信代理</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>未来最值钱的护城河：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>门店知识与经营上下文</li>
+                                <li>老板 / 店长代理关系</li>
+                                <li>动作闭环与数据回流</li>
+                                <li>微信生态中的智能接口层</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-card footer-note">
+                        这页是“三篇文章精读 + 趋势判断 + 灵谋项目分析”的一次性完整稿。重点不是复述文章，而是把对灵谋真正有用的趋势和策略抽出来。
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

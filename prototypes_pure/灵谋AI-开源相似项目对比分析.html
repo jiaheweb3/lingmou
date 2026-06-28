@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵谋AI - 开源相似项目对比分析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f111a;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: rgba(255,255,255,0.02);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 0 8px;
+            margin-bottom: 28px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: rgba(0,229,255,0.1);
+            color: #00e5ff;
+            border-right: 3px solid #00e5ff;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 0;
+        }
+
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 28px 32px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .overview-box {
+            padding: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: 0.25s;
+            cursor: pointer;
+        }
+
+        .overview-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .overview-value {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .overview-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+
+        .detail-panel {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+        }
+
+        .section-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            scroll-margin-top: 24px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            padding: 0;
+        }
+
+        .section-kicker {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .lead-paragraph,
+        .body-paragraph {
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .body-paragraph + .body-paragraph {
+            margin-top: 12px;
+        }
+
+        .summary-list,
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: #dbe4ef;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip:hover {
+            border-color: rgba(0,229,255,0.35);
+            color: var(--primary);
+        }
+
+        .chip.active {
+            background: rgba(0,229,255,0.14);
+            color: var(--primary);
+            border-color: rgba(0,229,255,0.4);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1180px;
+            background: rgba(255,255,255,0.01);
+        }
+
+        th,
+        td {
+            padding: 14px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            vertical-align: top;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: rgba(12,18,28,0.96);
+            color: #fff;
+            z-index: 1;
+            font-weight: 600;
+        }
+
+        td {
+            color: #dbe4ef;
+        }
+
+        tr[data-project-row] {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        tr[data-project-row]:hover {
+            background: rgba(255,255,255,0.035);
+        }
+
+        tr[data-project-row].active {
+            background: rgba(0,229,255,0.08);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,229,255,0.12);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .score {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 42px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .label-tag {
+            display: inline-flex;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .label-base { background: rgba(0,229,255,0.12); color: var(--primary); border-color: rgba(0,229,255,0.25); }
+        .label-subsystem { background: rgba(16,185,129,0.12); color: var(--success); border-color: rgba(16,185,129,0.25); }
+        .label-reference { background: rgba(255,255,255,0.08); color: #dbe4ef; border-color: rgba(255,255,255,0.14); }
+        .label-edge { background: rgba(255,51,102,0.12); color: var(--warning); border-color: rgba(255,51,102,0.25); }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .matrix-card {
+            padding: 18px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .matrix-card h4 {
+            margin: 0 0 10px 0;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .matrix-meta {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .matrix-card p {
+            color: #dbe4ef;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .group-block {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .project-card {
+            padding: 18px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .project-card:hover,
+        .project-card.active {
+            border-color: rgba(0,229,255,0.25);
+            background: rgba(0,229,255,0.06);
+        }
+
+        .project-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .project-card-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .project-card-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .project-card-body {
+            color: #dbe4ef;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .detail-title {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .detail-subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .detail-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .detail-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .detail-section:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .detail-section h4 {
+            color: #fff;
+            font-size: 13px;
+            margin: 0 0 8px 0;
+        }
+
+        .detail-section p,
+        .detail-section li {
+            color: #dbe4ef;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .detail-section ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .detail-score-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .detail-score-box {
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .detail-score-box .small {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .detail-score-box .big {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1440px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .detail-panel { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <div class="sidebar-subtitle">
+            开源相似项目结构化对比分析<br>
+            以长期系统思路为主基线，单列首发相关度
+        </div>
+        <ul class="nav-menu" id="nav-menu">
+            <li><a class="nav-item active" href="#summary"><span>📌</span> 结论摘要</a></li>
+            <li><a class="nav-item" href="#score-method"><span>📏</span> 评分口径</a></li>
+            <li><a class="nav-item" href="#comparison-table"><span>📊</span> 对比总表</a></li>
+            <li><a class="nav-item" href="#module-map"><span>🧩</span> 模块映射</a></li>
+            <li><a class="nav-item" href="#group-details"><span>🗂️</span> 分组详解</a></li>
+            <li><a class="nav-item" href="#insights"><span>💡</span> 对灵谋启发</a></li>
+            <li><a class="nav-item" href="#appendix"><span>🔗</span> 附录</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div>版本：v1.0</div>
+            <div>日期：2026-06-18</div>
+            <div style="margin-top: 8px; color: var(--success);">用途：产品规划 / 原型设计 / 技术路线讨论</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="title-wrap">
+                <div class="page-title">
+                    <span>灵谋AI · 开源相似项目对比分析</span>
+                </div>
+                <div class="page-meta">基于已验证的公开 GitHub 仓库信息，比较外部项目与灵谋长期系统思路的贴合度</div>
+            </div>
+            <div class="header-actions">
+                <div class="header-note">事实源：Markdown 主稿</div>
+                <a class="back-btn" href="../docs/灵谋AI-开源相似项目结构化对比分析-v1.0.md">查看 Markdown 主稿</a>
+            </div>
+        </div>
+
+        <div class="content-scroll">
+            <div class="overview-grid" id="overview-grid"></div>
+
+            <div class="layout">
+                <div class="main-column">
+                    <section class="section-card" id="summary">
+                        <div class="section-kicker">Summary</div>
+                        <div class="section-title">一页结论</div>
+                        <p class="lead-paragraph">
+                            目前没有任何一个开源项目，能直接等同于“灵谋AI完整系统”。最接近灵谋整体思路的，不是单个 CRM，也不是单个客服系统，而是 <strong>AI 业务操作系统 / 多智能体编排层 + 客户资产 / CRM / 记忆层 + 客服承接 / 会话执行层 + 内容与工作流编排层</strong> 的组合。
+                        </p>
+                        <div class="pill-row">
+                            <div class="chip active" data-filter="all">全部</div>
+                            <div class="chip" data-filter="底座编排">底座 / 编排</div>
+                            <div class="chip" data-filter="CRM销售">CRM / 销售</div>
+                            <div class="chip" data-filter="客服工单">客服 / 工单</div>
+                            <div class="chip" data-filter="记忆层">记忆层</div>
+                            <div class="chip" data-filter="边缘候选">边缘候选</div>
+                        </div>
+                        <ul class="summary-list" style="margin-top: 18px;">
+                            <li><strong>最像灵谋整体 OS 思路</strong>：evo-nexus、ABI</li>
+                            <li><strong>最像客户资产 / CRM / 记忆层</strong>：ai-crm-agents、Relaticle、EspoCRM、Mem0</li>
+                            <li><strong>最像客服承接层</strong>：Chatwoot、Chattermate、libredesk</li>
+                            <li><strong>最像工作流 / agent 编排底座</strong>：Dify、evo-nexus、ABI</li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="score-method">
+                        <div class="section-kicker">Method</div>
+                        <div class="section-title">对比方法与评分口径</div>
+                        <p class="body-paragraph">
+                            这次重点看的是：它和灵谋AI的<strong>理念与系统思路</strong>是否接近、它在灵谋长期模块里更像哪一层、它对灵谋首发阶段有没有现实参考价值。这次不重点看：某个仓库今天能不能直接拿来上线、它是否在美业垂直领域落地、或者它是否已经把灵谋所有模块都做全。
+                        </p>
+                        <p class="body-paragraph">
+                            两个总评分：<strong>长期系统贴合度</strong>（是否接近老板视角的 AI 经营系统）与 <strong>首发阶段相关度</strong>（是否对内容策划官、承接、提醒、基础诊断等首发链路有现实帮助）。
+                        </p>
+                        <ul class="bullet-list" style="margin-top: 12px;">
+                            <li>老板 / 店主视角价值</li>
+                            <li>多智能体 / 编排能力</li>
+                            <li>CRM / 客户记忆</li>
+                            <li>内容 / 营销支持</li>
+                            <li>销售 / 客服承接</li>
+                            <li>经营 / 运营工作流</li>
+                            <li>员工 / 成长支持</li>
+                            <li>开源成熟度 / 二开可行性</li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="comparison-table">
+                        <div class="section-kicker">Comparison</div>
+                        <div class="section-title">主对比总表</div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>排名</th>
+                                        <th>项目</th>
+                                        <th>类型</th>
+                                        <th>一句话定位</th>
+                                        <th>更像灵谋的哪一层</th>
+                                        <th>长期系统贴合度</th>
+                                        <th>首发阶段相关度</th>
+                                        <th>最可借鉴能力</th>
+                                        <th>关键缺口</th>
+                                        <th>结论标签</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparison-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="module-map">
+                        <div class="section-kicker">Mapping</div>
+                        <div class="section-title">Lingmou 模块映射</div>
+                        <div class="matrix-grid" id="module-grid"></div>
+                    </section>
+
+                    <section class="section-card" id="group-details">
+                        <div class="section-kicker">Groups</div>
+                        <div class="section-title">分组详解</div>
+                        <div class="group-block" id="group-block"></div>
+                    </section>
+
+                    <section class="section-card" id="insights">
+                        <div class="section-kicker">Insights</div>
+                        <div class="section-title">对灵谋的综合启发</div>
+                        <div class="matrix-grid">
+                            <div class="matrix-card">
+                                <h4>近期可借鉴（更贴首发）</h4>
+                                <div class="matrix-meta">Dify / Chatwoot / ai-crm-agents</div>
+                                <p>近期最有现实价值的不是完整 AI OS，而是工作流编排、咨询承接与角色型 CRM 链路。首发核心仍然是内容生成、基础诊断、线索承接和提醒交付链路，而不是把系统做成全家桶后台。</p>
+                            </div>
+                            <div class="matrix-card">
+                                <h4>中期可借鉴（工作台、客户沉淀、会话承接）</h4>
+                                <div class="matrix-meta">evo-nexus / Relaticle / EspoCRM / Chattermate / Mem0</div>
+                                <p>中期可以重点吸收总控感、客户资产结构、会话连续性和多层记忆方式，逐步形成老板工作台、客户资产沉淀和模块之间的数据回流。</p>
+                            </div>
+                            <div class="matrix-card">
+                                <h4>长期可借鉴（多智能体协作、数据飞轮、老板驾驶舱）</h4>
+                                <div class="matrix-meta">evo-nexus / ABI / Mem0</div>
+                                <p>长期最该参考的是 AI 业务 OS、组织级上下文层和持久记忆层，但目标不是页面更多，而是多智能体协作、数据资产共享和真正像经营控制台的老板驾驶舱。</p>
+                            </div>
+                            <div class="matrix-card">
+                                <h4>不建议照搬</h4>
+                                <div class="matrix-meta">防止把灵谋带偏</div>
+                                <p>不要把灵谋做成纯通用 agent 平台、纯客服工单系统、传统 CRM 或纯记忆层产品。灵谋的前台价值始终是“今天该做什么、怎么更快产出和承接”，不是卖一个抽象能力层。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="appendix">
+                        <div class="section-kicker">Appendix</div>
+                        <div class="section-title">附录与研究备注</div>
+                        <ul class="bullet-list">
+                            <li>本页关注的是 <strong>理念贴合度与系统结构相似性</strong>，不是投资意义上的竞品定义，也不是一份替代式选型报告。</li>
+                            <li>对照基线以灵谋长期系统模块为主，同时单列首发阶段相关度，避免把长期蓝图反向扩进首发范围。</li>
+                            <li><strong>tgo</strong> 保留为边缘观察，原因是其部分核心定位证据不如前面几项稳定，不应作为主参考仓库。</li>
+                        </ul>
+                        <div style="margin-top: 16px;" class="footer-note">
+                            项目链接：
+                            <a class="detail-link" href="https://github.com/EvolutionAPI/evo-nexus" target="_blank">evo-nexus</a> /
+                            <a class="detail-link" href="https://github.com/jupyter-naas/abi" target="_blank">ABI</a> /
+                            <a class="detail-link" href="https://github.com/langgenius/dify" target="_blank">Dify</a> /
+                            <a class="detail-link" href="https://github.com/KlementMultiverse/ai-crm-agents" target="_blank">ai-crm-agents</a> /
+                            <a class="detail-link" href="https://github.com/chatwoot/chatwoot" target="_blank">Chatwoot</a> /
+                            <a class="detail-link" href="https://github.com/relaticle/relaticle" target="_blank">Relaticle</a> /
+                            <a class="detail-link" href="https://github.com/mem0ai/mem0" target="_blank">Mem0</a> /
+                            <a class="detail-link" href="https://github.com/chattermate/chattermate.chat" target="_blank">Chattermate</a> /
+                            <a class="detail-link" href="https://github.com/espocrm/espocrm" target="_blank">EspoCRM</a> /
+                            <a class="detail-link" href="https://github.com/abhinavxd/libredesk" target="_blank">libredesk</a> /
+                            <a class="detail-link" href="https://github.com/tgoai/tgo" target="_blank">tgo</a>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                            <div class="pulse-dot"></div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">老板视角解读面板</div>
+                        </div>
+                        <div id="detail-content"></div>
+                    </div>
+                    <div class="panel-card footer-note">
+                        <div style="color:#fff; font-weight:600; margin-bottom:8px;">使用方式</div>
+                        点击上面的项目卡片或对比表行，右侧会切换到该项目的详细判断：它像灵谋哪一层、适合借什么、不能学什么。
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const projects = [
+            {
+                key: 'evo-nexus',
+                rank: 1,
+                name: 'evo-nexus',
+                url: 'https://github.com/EvolutionAPI/evo-nexus',
+                type: 'AI业务操作系统',
+                tagline: '面向 AI-powered businesses 的开源 operating system',
+                layer: '智脑总控 / 老板参谋 / 经营管家 / 多智能体调度层',
+                longFit: 9,
+                mvpFit: 5,
+                borrow: '总控台、任务、记忆、集成、agent 运转面板',
+                gap: '不够垂直，不是门店经营产品',
+                label: '可借鉴底座',
+                labelClass: 'label-base',
+                filter: '底座编排',
+                group: '智能体 / 编排底座',
+                summary: '最像灵谋长期“AI 经营操作系统”的方向。',
+                strengths: [
+                    '有明确的业务总控台形态',
+                    '把 tasks、memory、integrations、agents、chat 放在同一层管理',
+                    '很适合当 AI 业务操作系统参考样本'
+                ],
+                fit: '最像灵谋的“智脑总控 + 老板参谋 + 经营调度层”，也最像“一个系统在替老板看局面，而不是一个页面只做一个功能”。',
+                risks: [
+                    '没有门店经营垂直语义',
+                    '没有内容策划官这种强场景角色',
+                    '没有老板娘语言、人设、私域承接等本地生活服务特色'
+                ],
+                inspiration: '适合借鉴“多模块同层可见”的总控感，但不能学成通用 AI 运维后台。'
+            },
+            {
+                key: 'abi',
+                rank: 2,
+                name: 'ABI',
+                url: 'https://github.com/jupyter-naas/abi',
+                type: 'AI操作系统',
+                tagline: '用组织 ontology 和知识图谱来驱动 AI OS',
+                layer: '智脑总控 / 老板参谋 / 知识上下文层',
+                longFit: 8,
+                mvpFit: 4,
+                borrow: '组织上下文、workspace、agent 切换、knowledge graph',
+                gap: '业务运营感不强，门店动作层不足',
+                label: '可借鉴底座',
+                labelClass: 'label-base',
+                filter: '底座编排',
+                group: '智能体 / 编排底座',
+                summary: '最像“组织级 AI OS + 上下文层”的长期参考。',
+                strengths: [
+                    '强调 ontology、workspace、knowledge graph、agent 切换',
+                    '更像组织级 AI OS，而不是简单聊天工具'
+                ],
+                fit: '很像灵谋长期的“组织上下文 + 智能体班底 + 知识底座”。',
+                risks: [
+                    '对门店经营动作层表达不够强',
+                    '缺少内容、客服、SOP、线索承接等业务执行面'
+                ],
+                inspiration: '适合参考门店知识图谱 / 组织上下文的长期能力建设，不适合当首发产品形态模板。'
+            },
+            {
+                key: 'dify',
+                rank: 3,
+                name: 'Dify',
+                url: 'https://github.com/langgenius/dify',
+                type: 'Agent工作流平台',
+                tagline: '可生产的 agentic workflow 与 RAG 平台',
+                layer: '内容策划官 / 获客引流官 / 工作流编排层',
+                longFit: 8,
+                mvpFit: 6,
+                borrow: '可视化工作流、RAG、工具编排、原型到生产链路',
+                gap: '不是老板视角成品系统',
+                label: '可借鉴底座',
+                labelClass: 'label-base',
+                filter: '底座编排',
+                group: '智能体 / 编排底座',
+                summary: '最像内容工作流、诊断流程和工具编排的底座。',
+                strengths: [
+                    '工作流编排成熟',
+                    '工具接入和知识库能力清晰',
+                    '从原型到生产的路径明确'
+                ],
+                fit: '最像内容策划官、基础诊断、承接流程这些能力的编排底座。',
+                risks: [
+                    '它是平台，不是老板工作台',
+                    '缺少“老板今天该做什么”的前台表达'
+                ],
+                inspiration: '适合参考工作流组织方式，不适合直接照搬交互层。'
+            },
+            {
+                key: 'ai-crm-agents',
+                rank: 4,
+                name: 'ai-crm-agents',
+                url: 'https://github.com/KlementMultiverse/ai-crm-agents',
+                type: 'AI CRM',
+                tagline: '6 个 autonomous agents 驱动的 CRM',
+                layer: '销售顾问 / 智能客服 / 客户资产层',
+                longFit: 7,
+                mvpFit: 5,
+                borrow: '以职能拆 agent、销售与客户成功链路',
+                gap: '内容主线不足，老板工作台弱',
+                label: '可借鉴子系统',
+                labelClass: 'label-subsystem',
+                filter: 'CRM销售',
+                group: '客户资产 / CRM / 销售链路',
+                summary: '最像 agent 化的 CRM / 销售链路拆分方式。',
+                strengths: [
+                    '把 CRM 职能拆成可理解的 agent 角色',
+                    '覆盖 lead qualification、pipeline、customer success、analytics'
+                ],
+                fit: '很像“销售顾问 + 智能客服 + 客户成功”这组业务链条。',
+                risks: [
+                    '内容策划主线缺失',
+                    '老板工作台和门店经营视角偏弱'
+                ],
+                inspiration: '适合参考“一个业务系统如何按角色拆 agent”，不适合作为灵谋整体产品外壳。'
+            },
+            {
+                key: 'chatwoot',
+                rank: 5,
+                name: 'Chatwoot',
+                url: 'https://github.com/chatwoot/chatwoot',
+                type: '客服平台',
+                tagline: '多渠道统一 inbox + AI support agent',
+                layer: '智能客服 / 私域承接层',
+                longFit: 7,
+                mvpFit: 6,
+                borrow: '统一咨询入口、人工接管、AI 客服',
+                gap: '不覆盖内容与经营全链路',
+                label: '可借鉴子系统',
+                labelClass: 'label-subsystem',
+                filter: '客服工单',
+                group: '客服 / 会话 / 工单承接',
+                summary: '最像灵谋智能客服与私域承接子系统。',
+                strengths: [
+                    '多渠道消息统一承接',
+                    'AI 回复 + 人工接管',
+                    '适合高频咨询与客服协作场景'
+                ],
+                fit: '非常接近灵谋的智能客服与私域承接子系统。',
+                risks: [
+                    '它不是经营系统',
+                    '没有内容、老板参谋、员工训练链路'
+                ],
+                inspiration: '值得重点参考客服承接架构，但不能让灵谋做成纯客服台。'
+            },
+            {
+                key: 'relaticle',
+                rank: 6,
+                name: 'Relaticle',
+                url: 'https://github.com/relaticle/relaticle',
+                type: 'CRM + AI Agent',
+                tagline: '自托管 CRM，带原生 AI agent 支持',
+                layer: '销售顾问 / 客户资产层 / AI 协同层',
+                longFit: 7,
+                mvpFit: 4,
+                borrow: 'CRM 与 agent 融合、MCP 友好',
+                gap: '老板总控与内容层较弱',
+                label: '可借鉴子系统',
+                labelClass: 'label-subsystem',
+                filter: 'CRM销售',
+                group: '客户资产 / CRM / 销售链路',
+                summary: '最像“CRM 不是静态字段，而是能被 agent 使用”的思路。',
+                strengths: [
+                    'CRM 与 AI agent 结合更自然',
+                    '自托管与扩展性友好'
+                ],
+                fit: '接近灵谋未来的客户资产层与 AI 协同层。',
+                risks: [
+                    '缺少老板总控表达',
+                    '缺少内容侧和训练侧'
+                ],
+                inspiration: '适合参考“CRM 与 agent 不割裂”的结构，不适合承担总控层。'
+            },
+            {
+                key: 'mem0',
+                rank: 7,
+                name: 'Mem0',
+                url: 'https://github.com/mem0ai/mem0',
+                type: '记忆基础设施',
+                tagline: 'AI agents 的 universal memory layer',
+                layer: '客户记忆层 / 门店私有上下文层',
+                longFit: 6,
+                mvpFit: 3,
+                borrow: '多层记忆（用户 / 会话 / agent 状态）',
+                gap: '只是底层，不是产品',
+                label: '可借鉴子系统',
+                labelClass: 'label-subsystem',
+                filter: '记忆层',
+                group: '记忆与个性化',
+                summary: '最接近灵谋“门店私有上下文飞轮”的长期底层。',
+                strengths: [
+                    '明确把记忆分为 user / session / agent 多层',
+                    '很适合长期上下文与个性化沉淀'
+                ],
+                fit: '最接近灵谋长期护城河里的“门店私有上下文飞轮”。',
+                risks: [
+                    '只是基础设施，不是业务产品',
+                    '没有任何老板工作台或经营层表达'
+                ],
+                inspiration: '值得重点参考记忆分层思路，但必须放在业务系统后面，而不是把记忆层误当成产品本身。'
+            },
+            {
+                key: 'chattermate',
+                rank: 8,
+                name: 'Chattermate',
+                url: 'https://github.com/chattermate/chattermate.chat',
+                type: 'AI客服自动化',
+                tagline: '24/7 support automation + conversation memory',
+                layer: '智能客服 / 会话记忆层',
+                longFit: 6,
+                mvpFit: 4,
+                borrow: '会话自动化、跨会话记忆',
+                gap: '更像 chatbot 产品，不是经营系统',
+                label: '可借鉴子系统',
+                labelClass: 'label-subsystem',
+                filter: '客服工单',
+                group: '客服 / 会话 / 工单承接',
+                summary: '最像“咨询承接 + 记住客户偏好”的轻量形态。',
+                strengths: [
+                    '会话自动化明确',
+                    '强调跨会话记忆'
+                ],
+                fit: '接近灵谋的咨询承接 + 客户偏好连续记忆。',
+                risks: [
+                    '更像 chatbot 产品',
+                    '缺少老板工作台与经营协同'
+                ],
+                inspiration: '适合参考会话连续性，不适合作为系统主骨架。'
+            },
+            {
+                key: 'espocrm',
+                rank: 9,
+                name: 'EspoCRM',
+                url: 'https://github.com/espocrm/espocrm',
+                type: '传统 CRM',
+                tagline: '开源 CRM 平台，管理 leads / contacts / opportunities / cases',
+                layer: '客户资产层 / 销售流程层',
+                longFit: 5,
+                mvpFit: 3,
+                borrow: '传统客户资产结构成熟',
+                gap: '没有原生 AI agent 层',
+                label: '仅参考',
+                labelClass: 'label-reference',
+                filter: 'CRM销售',
+                group: '客户资产 / CRM / 销售链路',
+                summary: '更像底层客户资产结构参考，而不是前台产品思路。',
+                strengths: [
+                    '客户资产、销售流程、cases 结构成熟',
+                    '数据模型与传统业务对象边界清楚'
+                ],
+                fit: '更像底层客户资产结构参考，而不是灵谋前台体验。',
+                risks: [
+                    '没有原生 AI 层',
+                    '没有老板 AI 总控台',
+                    '没有内容工作流'
+                ],
+                inspiration: '可以借鉴实体建模思路，不适合照搬成产品形态。'
+            },
+            {
+                key: 'libredesk',
+                rank: 10,
+                name: 'libredesk',
+                url: 'https://github.com/abhinavxd/libredesk',
+                type: '客服工单平台',
+                tagline: '自托管 omnichannel support desk',
+                layer: '智能客服 / 工单承接层',
+                longFit: 5,
+                mvpFit: 3,
+                borrow: '多渠道收口、统一 inbox',
+                gap: '只是客服台，不是老板经营 OS',
+                label: '仅参考',
+                labelClass: 'label-reference',
+                filter: '客服工单',
+                group: '客服 / 会话 / 工单承接',
+                summary: '像灵谋智能客服的一小块，但过于单点。',
+                strengths: [
+                    '多渠道 inbox 收口清楚',
+                    '作为客服台比较干净直接'
+                ],
+                fit: '更像灵谋智能客服的一小块，而不是灵谋整体。',
+                risks: [
+                    '过于单点',
+                    '没有 CRM / 内容 / 工作台 / agent OS 思路'
+                ],
+                inspiration: '适合参考多渠道工单整合，不适合参考整体产品方向。'
+            },
+            {
+                key: 'tgo',
+                rank: 11,
+                name: 'tgo',
+                url: 'https://github.com/tgoai/tgo',
+                type: 'AI客服协作平台',
+                tagline: 'AI agent teams for customer service + orchestration',
+                layer: '智能客服 / 协同承接层',
+                longFit: 5,
+                mvpFit: 3,
+                borrow: '客服协同、知识库、人机协作',
+                gap: '核心定位证据相对弱，不适合当核心参考',
+                label: '边缘观察',
+                labelClass: 'label-edge',
+                filter: '边缘候选',
+                group: '客服 / 会话 / 工单承接',
+                summary: '在“智能客服团队协同”这块有启发，但不应进入核心参考池。',
+                strengths: [
+                    '协同、人机协作、知识库、客服团队化表达'
+                ],
+                fit: '在智能客服团队协同这块有启发。',
+                risks: [
+                    '核心定位证据相对弱',
+                    '整体系统感不如前面几项稳定'
+                ],
+                inspiration: '可以关注协同思路，不应进入核心参考池。'
+            }
+        ];
+
+        const moduleMappings = [
+            {
+                module: '获客引流官',
+                candidate: 'Dify、ai-crm-agents',
+                match: '一个偏工作流编排，一个偏 lead qualification。',
+                missing: '本地生活场景、内容诊断、老板娘语言风格。'
+            },
+            {
+                module: '内容策划官',
+                candidate: 'Dify（底座）、evo-nexus（调度）',
+                match: '能承载内容工作流、RAG、任务流。',
+                missing: '没有直接等价的“老板娘内容策划官”成品。'
+            },
+            {
+                module: '销售顾问',
+                candidate: 'ai-crm-agents、Relaticle',
+                match: '销售链路、客户成功、AI agent 协同。',
+                missing: '缺少贴店内场景的话术与成交节奏。'
+            },
+            {
+                module: '智能客服',
+                candidate: 'Chatwoot、Chattermate、libredesk、tgo',
+                match: '多渠道承接、AI 回复、人工接管、人机协作。',
+                missing: '缺少门店经营上下文深度融合。'
+            },
+            {
+                module: '经营管家',
+                candidate: 'evo-nexus、EspoCRM',
+                match: '任务、流程、客户资产、业务记录。',
+                missing: '缺少门店日历、活动、SOP 级别业务设计。'
+            },
+            {
+                module: '员工教练',
+                candidate: 'ABI、Dify（间接）',
+                match: '知识组织、工作流承载、训练流程可搭。',
+                missing: '没有直接等价的员工训练产品。'
+            },
+            {
+                module: '老板参谋',
+                candidate: 'evo-nexus、ABI',
+                match: '总控、数据摘要、组织级理解、工作台感。',
+                missing: '缺少真正面向门店老板的经营建议闭环。'
+            },
+            {
+                module: '岗位成长教练',
+                candidate: '无直接同类',
+                match: '外部项目大多只到 CRM / support / agent 平台。',
+                missing: '这一块是灵谋更有差异化的方向。'
+            },
+            {
+                module: '入行导师',
+                candidate: '无直接同类',
+                match: '通用知识工作台可承载部分内容。',
+                missing: '缺少“行业带教”产品化表达。'
+            },
+            {
+                module: '智脑总控',
+                candidate: 'evo-nexus、ABI',
+                match: '最接近“全局看板 + agent OS”。',
+                missing: '仍缺少针对单店经营的自然语言总控体验。'
+            }
+        ];
+
+        const groupDescriptions = [
+            {
+                title: '智能体 / 编排底座',
+                desc: '这组项目最像灵谋的总控层、工作流层和组织上下文层，不像单点工具，更像基础能力与操作系统底座。',
+                keys: ['evo-nexus', 'abi', 'dify']
+            },
+            {
+                title: '客户资产 / CRM / 销售链路',
+                desc: '这组项目最像客户资产沉淀、销售流程和 AI CRM 协同，适合参考客户关系管理与销售角色拆分。',
+                keys: ['ai-crm-agents', 'relaticle', 'espocrm']
+            },
+            {
+                title: '客服 / 会话 / 工单承接',
+                desc: '这组项目聚焦咨询承接、统一 inbox、人机协作和客服自动化，适合灵谋智能客服与私域承接子系统参考。',
+                keys: ['chatwoot', 'chattermate', 'libredesk', 'tgo']
+            },
+            {
+                title: '记忆与个性化',
+                desc: '这组项目最接近灵谋长期护城河里的“门店私有上下文飞轮”。',
+                keys: ['mem0']
+            }
+        ];
+
+        const overviewCards = [
+            {
+                title: '最像灵谋底座',
+                value: 'evo-nexus',
+                desc: '最像 AI 业务操作系统与老板总控台。',
+                target: 'evo-nexus'
+            },
+            {
+                title: '最像客户资产层',
+                value: 'ai-crm-agents / Relaticle',
+                desc: '最接近 agent 化 CRM 与客户成功链路。',
+                target: 'ai-crm-agents'
+            },
+            {
+                title: '最像客服承接层',
+                value: 'Chatwoot',
+                desc: '统一 inbox、AI 回复、人工接管。',
+                target: 'chatwoot'
+            },
+            {
+                title: '最大系统性缺口',
+                value: '没有完整灵谋替代品',
+                desc: '外部项目只能提供底座、子系统和局部结构参考。',
+                target: 'abi'
+            }
+        ];
+
+        let activeFilter = 'all';
+        let activeProjectKey = 'evo-nexus';
+
+        const comparisonBody = document.getElementById('comparison-body');
+        const moduleGrid = document.getElementById('module-grid');
+        const groupBlock = document.getElementById('group-block');
+        const detailContent = document.getElementById('detail-content');
+        const overviewGrid = document.getElementById('overview-grid');
+
+        function renderOverview() {
+            overviewGrid.innerHTML = overviewCards.map(card => `
+                <div class="overview-box" data-target="${card.target}">
+                    <div class="overview-label">${card.title}</div>
+                    <div class="overview-value">${card.value}</div>
+                    <div class="overview-desc">${card.desc}</div>
+                </div>
+            `).join('');
+
+            overviewGrid.querySelectorAll('.overview-box').forEach(el => {
+                el.addEventListener('click', () => setActiveProject(el.dataset.target));
+            });
+        }
+
+        function getFilteredProjects() {
+            if (activeFilter === 'all') return projects;
+            return projects.filter(project => project.filter === activeFilter);
+        }
+
+        function renderTable() {
+            const filtered = getFilteredProjects();
+            comparisonBody.innerHTML = filtered.map(project => `
+                <tr data-project-row data-key="${project.key}" class="${project.key === activeProjectKey ? 'active' : ''}">
+                    <td><span class="rank-badge">${project.rank}</span></td>
+                    <td>
+                        <div style="font-weight:700; color:#fff;">${project.name}</div>
+                        <div style="margin-top:4px;"><a class="detail-link" href="${project.url}" target="_blank">GitHub</a></div>
+                    </td>
+                    <td>${project.type}</td>
+                    <td>${project.tagline}</td>
+                    <td>${project.layer}</td>
+                    <td><span class="score">${project.longFit}/10</span></td>
+                    <td><span class="score">${project.mvpFit}/10</span></td>
+                    <td>${project.borrow}</td>
+                    <td>${project.gap}</td>
+                    <td><span class="label-tag ${project.labelClass}">${project.label}</span></td>
+                </tr>
+            `).join('');
+
+            comparisonBody.querySelectorAll('[data-project-row]').forEach(row => {
+                row.addEventListener('click', () => setActiveProject(row.dataset.key));
+            });
+        }
+
+        function renderModuleGrid() {
+            moduleGrid.innerHTML = moduleMappings.map(item => `
+                <div class="matrix-card">
+                    <h4>${item.module}</h4>
+                    <div class="matrix-meta">最接近候选：${item.candidate}</div>
+                    <p><strong>接近点：</strong>${item.match}</p>
+                    <p style="margin-top:10px;"><strong>仍缺失：</strong>${item.missing}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderGroups() {
+            groupBlock.innerHTML = groupDescriptions.map(group => {
+                const items = projects.filter(project => group.keys.includes(project.key));
+                return `
+                    <div class="matrix-card">
+                        <h4>${group.title}</h4>
+                        <p style="margin-bottom:14px;">${group.desc}</p>
+                        <div style="display:grid; gap:12px;">
+                            ${items.map(project => `
+                                <div class="project-card ${project.key === activeProjectKey ? 'active' : ''}" data-key="${project.key}">
+                                    <div class="project-card-header">
+                                        <div>
+                                            <div class="project-card-title">${project.rank}. ${project.name}</div>
+                                            <div class="project-card-desc">${project.tagline}</div>
+                                        </div>
+                                        <span class="label-tag ${project.labelClass}">${project.label}</span>
+                                    </div>
+                                    <div class="project-card-body">
+                                        <div><strong>更像哪一层：</strong>${project.layer}</div>
+                                        <div style="margin-top:6px;"><strong>一句话判断：</strong>${project.summary}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            groupBlock.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('click', () => setActiveProject(card.dataset.key));
+            });
+        }
+
+        function renderDetail() {
+            const project = projects.find(item => item.key === activeProjectKey) || projects[0];
+            detailContent.innerHTML = `
+                <div class="detail-title">${project.name}</div>
+                <div class="detail-subtitle">${project.tagline}</div>
+                <a class="detail-link" href="${project.url}" target="_blank">打开 GitHub 仓库 →</a>
+
+                <div class="detail-score-row">
+                    <div class="detail-score-box">
+                        <div class="small">长期系统贴合度</div>
+                        <div class="big">${project.longFit}/10</div>
+                    </div>
+                    <div class="detail-score-box">
+                        <div class="small">首发阶段相关度</div>
+                        <div class="big">${project.mvpFit}/10</div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4>一句话判断</h4>
+                    <p>${project.summary}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>更像灵谋哪一层</h4>
+                    <p>${project.layer}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>强项</h4>
+                    <ul>${project.strengths.map(item => `<li>${item}</li>`).join('')}</ul>
+                </div>
+
+                <div class="detail-section">
+                    <h4>与灵谋贴合点</h4>
+                    <p>${project.fit}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>不建议照搬 / 明显缺口</h4>
+                    <ul>${project.risks.map(item => `<li>${item}</li>`).join('')}</ul>
+                </div>
+
+                <div class="detail-section">
+                    <h4>对灵谋的启发</h4>
+                    <p>${project.inspiration}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>结论标签</h4>
+                    <div style="margin-top:8px;"><span class="label-tag ${project.labelClass}">${project.label}</span></div>
+                </div>
+            `;
+        }
+
+        function setActiveProject(key) {
+            activeProjectKey = key;
+            renderTable();
+            renderGroups();
+            renderDetail();
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            const filtered = getFilteredProjects();
+            if (!filtered.some(project => project.key === activeProjectKey)) {
+                activeProjectKey = filtered[0]?.key || projects[0].key;
+            }
+            document.querySelectorAll('.chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.filter === filter);
+            });
+            renderTable();
+            renderGroups();
+            renderDetail();
+        }
+
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => setFilter(chip.dataset.filter));
+        });
+
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+
+        renderOverview();
+        renderModuleGrid();
+        renderGroups();
+        renderTable();
+        renderDetail();
+    </script>
+</body>
+</html>

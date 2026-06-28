@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>智能体工作流管理 - 灵谋AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-badge">W</div>
+      <div>
+        <div class="admin-brand-title">智能体工作流</div>
+        <div class="admin-brand-sub">版本、运行态、节点编排</div>
+      </div>
+    </div>
+    <div class="admin-footer">
+      <div>面向平台管理员</div>
+      <div style="margin-top:6px; color:#c4b5fd;">看发布、看运行、看异常，不混商家动作页</div>
+      <a class="admin-back" href="场景演示_平台管理台.html">返回平台管理台 →</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <div class="admin-page-title">智能体与工作流</div>
+        <div class="admin-page-sub">管理门店分析、IP、沙龙、客服接管等智能体的版本、节点与运行状态。</div>
+      </div>
+    </header>
+
+    <section class="admin-workspace" id="workflow-page"></section>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    function table(rows, headers) {
+      const head = headers.map(h => `<th>${h}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+      return `<table class="admin-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function list(items) {
+      return `<div class="admin-list">${items.map(item => `<div class="admin-list-item"><span>${item.label}</span><span class="chip ${item.tone || ''}">${item.value}</span></div>`).join('')}</div>`;
+    }
+
+    function render() {
+      const data = lmDB.get().admin.agentWorkflows;
+      const running = data.filter(item => item.status === '运行中').length;
+      const pending = data.filter(item => item.status === '待发布').length;
+      const totalNodes = data.reduce((sum, item) => sum + item.nodes, 0);
+
+      document.getElementById('workflow-page').innerHTML = `
+        <div class="grid-2">
+          <div class="admin-card good">
+            <div class="admin-card-label">运行中智能体</div>
+            <div class="admin-card-value">${running}</div>
+            <div class="admin-card-hint">当前可稳定对外演示的工作流数量。</div>
+          </div>
+          <div class="admin-card warn">
+            <div class="admin-card-label">待发布工作流</div>
+            <div class="admin-card-value">${pending}</div>
+            <div class="admin-card-hint">仍需审核或补齐节点配置的工作流。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">累计节点数</div>
+            <div class="admin-card-value">${totalNodes}</div>
+            <div class="admin-card-hint">覆盖采集、推理、产物沉淀、人工接管等节点。</div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-label">最近运行</div>
+            <div class="admin-card-value">今天</div>
+            <div class="admin-card-hint">门店分析、IP、客服接管均有最近运行记录。</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">智能体清单</div>
+            ${table(
+              data.map(item => [
+                item.name,
+                item.version,
+                `<span class="chip ${item.status === '运行中' ? 'ok' : 'warn'}">${item.status}</span>`,
+                `${item.nodes} 节点`,
+                item.lastRun,
+                item.owner
+              ]),
+              ['名称', '版本', '状态', '节点数', '最近运行', '负责人']
+            )}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">工作流节点语义</div>
+            ${list([
+              { label: '门店分析', value: '导入 → 校验 → 映射 → 诊断', tone: 'ok' },
+              { label: 'IP打造', value: '对话采集 → 定位卡 → 日历 → 文案', tone: 'ok' },
+              { label: '沙龙策划', value: '快照引用 → 推荐 → 完整方案', tone: 'ok' },
+              { label: '客服接管', value: '命中 → 升级 → 派单 → 闭环', tone: 'warn' }
+            ])}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">发布检查清单</div>
+            ${list([
+              { label: '知识源是否匹配当前版本', value: '已校验', tone: 'ok' },
+              { label: '节点依赖是否缺失', value: '待检查', tone: 'warn' },
+              { label: '客服人工接管人是否已绑定', value: '部分待补全', tone: 'warn' },
+              { label: '跨门店数据是否隔离', value: '已启用', tone: 'ok' }
+            ])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">运行态说明</div>
+            <div style="color:#fff; font-size:13px; line-height:1.9;">
+              这里看的是平台怎么管理整套系统，不是给商家看的操作流。核心是版本、节点、负责人、发布前检查和异常定位。
+            </div>
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('lmDB_updated', render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>灵谋AI · 商家工作台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body { display:flex; height:100vh; overflow:hidden; background:#0f111a; margin:0; font-family:'Inter', sans-serif; }
+        .sidebar { width:240px; background:rgba(255,255,255,0.02); border-right:1px solid var(--card-border); display:flex; flex-direction:column; padding:24px 16px; }
+        .logo-area { display:flex; align-items:center; gap:12px; margin-bottom:32px; padding:0 8px; }
+        .logo-text { font-size:20px; font-weight:800; color:#fff; letter-spacing:1px; }
+        .nav-menu { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+        .nav-item { padding:12px 16px; border-radius:8px; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; transition:.2s; }
+        .nav-item:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-item.active { background:rgba(0,229,255,0.1); color:#00e5ff; border-right:3px solid #00e5ff; border-radius:8px 0 0 8px; }
+        .main-content { flex:1; display:flex; flex-direction:column; overflow:hidden; position:relative; }
+        .header { display:flex; justify-content:space-between; align-items:center; padding:20px 32px; border-bottom:1px solid rgba(255,255,255,0.05); }
+        .page-title { font-size:18px; font-weight:600; color:#fff; }
+        .header-actions { display:flex; gap:10px; align-items:center; }
+        .overview-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; padding:20px 32px; }
+        .overview-box { padding:16px; background:rgba(255,255,255,0.02); border-radius:12px; border:1px solid var(--card-border); transition:.3s; cursor:pointer; }
+        .overview-box:hover { transform:translateY(-3px); border-color:rgba(255,255,255,0.3); }
+        #gen-ui { display:flex; flex-direction:column; padding:0 32px 24px 32px; flex:1; overflow:hidden; }
+        .workspace-container { background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; position:relative; height:100%; }
+        .workspace-header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid rgba(255,255,255,0.05); background:rgba(255,255,255,0.02); }
+        .workspace-title { font-size:14px; font-weight:600; color:#fff; display:flex; align-items:center; gap:8px; }
+        .workspace-content { flex:1; padding:24px; overflow-y:auto; color:var(--text-muted); }
+        .chat-container { width:26vw; min-width:340px; background:rgba(255,255,255,0.02); border-left:1px solid var(--card-border); display:flex; flex-direction:column; }
+        .chat-header { padding:20px 24px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; gap:16px; background:rgba(0,0,0,0.3); }
+        .chat-avatar { width:44px; height:44px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 0 15px rgba(0,229,255,0.3); }
+        .chat-title-info { display:flex; flex-direction:column; gap:4px; }
+        .chat-name { font-size:16px; font-weight:600; color:#fff; }
+        .chat-status { font-size:12px; color:var(--success); }
+        .chat-history { flex:1; padding:24px; overflow-y:auto; display:flex; flex-direction:column; gap:18px; }
+        .msg { max-width:92%; font-size:13px; line-height:1.6; padding:14px 16px; border-radius:12px; animation:slideUp .3s ease-out; }
+        .msg.ai { background:rgba(0,229,255,0.05); border:1px solid rgba(0,229,255,0.2); color:#e2e8f0; align-self:flex-start; border-bottom-left-radius:4px; }
+        .msg.user { background:rgba(255,255,255,0.08); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+        .quick-actions { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+        .quick-action-chip { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:var(--text-muted); font-size:12px; padding:6px 12px; border-radius:16px; cursor:pointer; transition:.2s; }
+        .quick-action-chip:hover { background:rgba(0,229,255,0.1); color:#00e5ff; border-color:rgba(0,229,255,0.3); }
+        .chat-input-area { padding:16px 24px 24px 24px; background:rgba(0,0,0,0.2); border-top:1px solid var(--card-border); }
+        .input-box { display:flex; gap:12px; align-items:center; background:rgba(0,0,0,0.4); border:1px solid var(--card-border); padding:8px 16px; border-radius:24px; }
+        .input-box input { flex:1; background:transparent; border:none; color:#fff; font-size:13px; outline:none; }
+        .send-btn { background:var(--primary); color:#000; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+        .wizard-btn { display:block; width:100%; text-align:left; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); color:#fff; padding:12px 16px; margin-top:10px; border-radius:8px; cursor:pointer; transition:.2s; font-size:13px; }
+        .wizard-btn:hover { background:rgba(0,229,255,0.15); border-color:rgba(0,229,255,0.4); }
+        .wizard-btn.done { opacity:.55; text-decoration:line-through; border-color:transparent; }
+        .data-card { background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.06); }
+        .grid-two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .grid-three { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+        .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; }
+        .badge.info { background:rgba(0,229,255,0.1); color:#7dd3fc; border:1px solid rgba(0,229,255,0.2); }
+        .badge.warn { background:rgba(255,51,102,0.1); color:#fda4af; border:1px solid rgba(255,51,102,0.25); }
+        .badge.success { background:rgba(16,185,129,0.1); color:#6ee7b7; border:1px solid rgba(16,185,129,0.25); }
+        .list-card { display:flex; flex-direction:column; gap:10px; }
+        .mini-table { width:100%; border-collapse:collapse; font-size:13px; color:#fff; }
+        .mini-table th, .mini-table td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:left; vertical-align:top; }
+        .mini-table th { color:var(--text-muted); font-size:12px; background:rgba(255,255,255,0.02); }
+        .tab-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+        .tab-btn { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:#fff; padding:8px 14px; border-radius:999px; font-size:12px; cursor:pointer; }
+        .tab-btn:hover { border-color:rgba(0,229,255,0.3); color:var(--primary); }
+        .calendar-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+        .day-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; cursor:pointer; transition:.2s; }
+        .day-card:hover { border-color:rgba(0,229,255,0.3); transform:translateY(-2px); }
+        .day-card.today { border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.06); }
+        .day-card.done { border-color:rgba(0,229,255,0.2); }
+        .prompt-box { background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; color:#fff; font-size:13px; line-height:1.8; white-space:pre-wrap; }
+        .step-line { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+        .step-index { width:28px; height:28px; border-radius:50%; background:rgba(0,229,255,0.12); color:#7dd3fc; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+        .workflow-status { padding:10px 12px; border-radius:10px; font-size:13px; line-height:1.8; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); color:#fff; }
+        .file-chip { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; font-size:12px; }
+        .progress-stack { display:flex; flex-direction:column; gap:10px; }
+        .progress-item { padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); font-size:13px; color:#fff; }
+        @keyframes slideUp { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:translateY(0);} }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <ul class="nav-menu" id="main-nav">
+            <li class="nav-item active" id="nav-home" data-context="home"><span>🏠</span> 今日工作台</li>
+            <li class="nav-item" id="nav-store" data-context="store"><span>📊</span> 门店分析智能体</li>
+            <li class="nav-item" id="nav-ip" data-context="ip"><span>🎬</span> IP打造智能体</li>
+            <li class="nav-item" id="nav-salon" data-context="salon"><span>🫖</span> 沙龙智能体</li>
+            <li class="nav-item" id="nav-customer_service_admin" data-context="customer_service_admin"><span>🤖</span> 智能客服管理</li>
+            <li class="nav-item" id="nav-history" data-context="history"><span>🗂️</span> 历史结果</li>
+        </ul>
+        <div id="sidebar-status" style="margin-top:auto; padding:16px; background:rgba(255,255,255,0.02); border-radius:8px; font-size:12px; color:var(--text-muted);">
+            <div id="status-line1">当前门店：花颜美容养生馆</div>
+            <div id="status-line2" style="color:var(--success); margin-top:4px;">当前模式：商家经营工作台</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="page-title" id="top-title">今日工作台</div>
+            <div class="header-actions">
+                <a class="back-btn" href="场景演示_模式选择.html">入口选择</a>
+                <button class="back-btn" onclick="lmDB.reset()">重置演示数据</button>
+            </div>
+        </div>
+
+        <div class="overview-grid" id="top-overview">
+            <div class="overview-box" data-ctx="store" data-action="store_flow" data-prompt="先帮我跑一遍门店分析，从导入开始。" data-response="好的，我们先走真实流程：建档、上传、校验、映射、补录、计算、预警、诊断。">
+                <div style="font-size:12px; color:var(--text-muted);">门店分析状态</div>
+                <div style="font-size:18px; font-weight:700; color:#fff; margin-top:4px;">导入后可生成 <span style="color:var(--warning);">完整诊断</span></div>
+            </div>
+            <div class="overview-box" data-ctx="ip" data-action="ip_flow" data-prompt="带我完整走一遍 IP 打造，从对话采集开始。" data-response="好的，我们先通过对话一步步补齐你的画像，再逐步生成定位卡、30天计划、日历、文案和拍摄指导。第一个问题先确认：你是谁——称呼、从业年限、开什么店、在哪个城市？">
+                <div style="font-size:12px; color:var(--text-muted);">IP 进度</div>
+                <div style="font-size:18px; font-weight:700; color:#fff; margin-top:4px;">对话采集 <span style="color:var(--primary);">驱动</span></div>
+            </div>
+            <div class="overview-box" data-ctx="salon" data-action="salon_recommend" data-prompt="基于当前门店状态，推荐最近该做什么沙龙。" data-response="已给出 3 个主题推荐，优先建议小暑养生宴。">
+                <div style="font-size:12px; color:var(--text-muted);">沙龙机会</div>
+                <div style="font-size:18px; font-weight:700; color:#fff; margin-top:4px;">沉睡客 <span style="color:var(--warning);">38</span> 人</div>
+            </div>
+            <div class="overview-box" data-ctx="history" data-action="history_board" data-prompt="把最近生成过的结果都调出来给我看看。" data-response="已打开历史结果页，可回看诊断、定位卡和沙龙方案。">
+                <div style="font-size:12px; color:var(--text-muted);">历史产物</div>
+                <div style="font-size:18px; font-weight:700; color:#fff; margin-top:4px;">已沉淀 <span style="color:var(--success);">3类</span></div>
+            </div>
+        </div>
+
+        <div id="gen-ui">
+            <div class="workspace-container">
+                <div class="workspace-header">
+                    <div class="workspace-title" id="ws-title">✨ 商家工作台</div>
+                    <div id="ws-meta" style="font-size:12px; color:var(--text-muted);">右侧对话推进，左侧结构化结果沉淀</div>
+                </div>
+                <div class="workspace-content" id="ws-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-avatar">👩🏻‍💼</div>
+            <div class="chat-title-info">
+                <div class="chat-name">老板娘顾问工作流</div>
+                <div class="chat-status">🟢 右侧对话推进 · 左侧结果沉淀</div>
+            </div>
+        </div>
+        <div class="chat-history" id="chat-history"></div>
+        <div class="chat-input-area">
+            <div class="quick-actions" id="quick-actions"></div>
+            <div class="input-box">
+                <input type="text" placeholder="向当前智能体输入问题或补充信息..." id="chat-input" onkeypress="if(event.key === 'Enter') { sendCustomMsg(); }">
+                <button class="send-btn" onclick="sendCustomMsg()">↑</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        const chatHistory = document.getElementById('chat-history');
+        const wsTitle = document.getElementById('ws-title');
+        const wsContent = document.getElementById('ws-content');
+        const topTitle = document.getElementById('top-title');
+        const quickActions = document.getElementById('quick-actions');
+        let currentContext = 'home';
+
+        const contexts = {
+            home: {
+                title: '今日工作台',
+                defaultAction: 'dashboard',
+                chips: [
+                    { text: '📊 跑门店分析', input: '先帮我跑一遍门店分析，从导入开始。', action: 'store_flow' },
+                    { text: '🎬 跑 IP 打造', input: '带我完整走一遍 IP 打造，从对话采集开始。', action: 'ip_flow' },
+                    { text: '🫖 沙龙推荐', input: '基于当前门店状态，推荐最近该做什么沙龙。', action: 'salon_recommend' },
+                    { text: '🤖 客服管理', input: '打开智能客服的后台管理视图。', action: 'customer_service_admin' },
+                    { text: '🗂️ 历史结果', input: '把最近生成过的结果都调出来给我看看。', action: 'history_board' }
+                ],
+                greeting: '门店工作台早上好。今天我们先跑业务流程，再看客服管理与历史结果。',
+                buttons: [
+                    { text: '📊 从导入开始跑门店分析', reqMsg: '先帮我跑一遍门店分析，从导入开始。', aiResp: '好的，我会按建档、上传、校验、映射、补录、计算、预警、诊断一步步推进。', action: 'store_flow' },
+                    { text: '🎬 从对话开始跑 IP 打造', reqMsg: '带我完整走一遍 IP 打造，从对话采集开始。', aiResp: '好的，我先通过对话收你的信息，中间画像会同步完善，最后再生成计划、日历、文案和拍摄指导。第一个问题先确认：你是谁——称呼、从业年限、开什么店、在哪个城市？', action: 'ip_flow' },
+                    { text: '🤖 打开客服管理视图', reqMsg: '打开智能客服的后台管理视图。', aiResp: '好的，我把客服命中、升级、接管和闭环管理页打开。', action: 'customer_service_admin' }
+                ]
+            },
+            store: {
+                title: '门店分析智能体',
+                defaultAction: 'store_flow',
+                chips: [
+                    { text: '🏪 门店建档', input: '先确认门店基础信息。', action: 'store_flow' },
+                    { text: '📥 数据上传', input: '进入 Excel / CSV 上传和映射。', action: 'store_upload' },
+                    { text: '📊 看最终诊断', input: '直接看这次分析的结果。', action: 'store_result' }
+                ],
+                greeting: '门店分析不是先看结果，而是先走“建档 → 上传 → 校验 → 映射 → 补录 → 计算 → 预警 → 诊断”的真实过程。',
+                buttons: [
+                    { text: '🏪 第一步：门店建档', reqMsg: '先确认门店基础信息。', aiResp: '先把这家店的基础信息确认完整，我会据此确定导入模板和后续诊断上下文。', action: 'store_flow' },
+                    { text: '📥 第二步：上传经营数据', reqMsg: '进入 Excel / CSV 上传和映射。', aiResp: '已进入导入页，我会先做模板校验，再做字段映射和缺失项补录。', action: 'store_upload' },
+                    { text: '📊 第三步：查看诊断结果', reqMsg: '直接看这次分析的结果。', aiResp: '已调出 6 月经营诊断、预警和行动建议。', action: 'store_result' }
+                ]
+            },
+            ip: {
+                title: 'IP打造智能体',
+                defaultAction: 'ip_flow',
+                chips: [
+                    { text: '🧠 开始采集', input: '从第一个问题开始采集我的信息。', action: 'ip_flow' },
+                    { text: '📌 看定位卡', input: '直接看目前生成到哪一步了。', action: 'ip_positioning' },
+                    { text: '🗓️ 看日历板', input: '把 30 天计划展开成可执行日历。', action: 'ip_calendar' },
+                    { text: '✍️ 今日文案', input: '直接给我今天的完整文案。', action: 'ip_content' },
+                    { text: '🎥 拍摄指导', input: '告诉我今天这条内容该怎么拍。', action: 'ip_shooting' },
+                    { text: '🧩 平台提示词', input: '把三个平台的提示词直接给我。', action: 'ip_prompts' }
+                ],
+                greeting: 'IP 打造必须像真实对话流：我先通过对话一步步收你的信息，左侧画像和结果会逐步完善，而不是一上来就给完所有结果。',
+                buttons: [
+                    { text: '🧠 第一步：开始对话采集', reqMsg: '从第一个问题开始采集我的信息。', aiResp: '好的，我先问你最基础的身份和门店信息，再一点点把画像补全。第一个问题先确认：你是谁——称呼、从业年限、开什么店、在哪个城市？', action: 'ip_flow' },
+                    { text: '📌 第二步：看定位卡成形情况', reqMsg: '直接看目前生成到哪一步了。', aiResp: '已根据当前采集内容整理出一版 IP 定位卡。', action: 'ip_positioning' },
+                    { text: '🗓️ 第三步：看可执行日历', reqMsg: '把 30 天计划展开成可执行日历。', aiResp: '已把周计划拆成日历执行板，点某一天就能继续到文案和拍摄指导。', action: 'ip_calendar' }
+                ]
+            },
+            salon: {
+                title: '沙龙智能体',
+                defaultAction: 'salon_recommend',
+                chips: [
+                    { text: '📝 需求采集', input: '打开沙龙需求采集。', action: 'salon_collect' },
+                    { text: '🎯 主题推荐', input: '基于当前门店快照给我推荐主题。', action: 'salon_recommend' },
+                    { text: '📋 完整方案', input: '直接给我看完整沙龙方案。', action: 'salon_plan' }
+                ],
+                greeting: '沙龙不是让你自己拍脑袋选模板，而是系统先推荐该搞什么，再告诉你邀谁、怎么说、怎么走、卖什么。',
+                buttons: [
+                    { text: '📝 看需求采集', reqMsg: '打开沙龙需求采集。', aiResp: '已打开目标、时间、预算、历史活动与客户偏好的采集卡。', action: 'salon_collect' },
+                    { text: '🎯 看主题推荐', reqMsg: '基于当前门店快照给我推荐主题。', aiResp: '已读取最近一次门店分析快照，给出 3 个主题推荐。', action: 'salon_recommend' },
+                    { text: '📋 看完整方案', reqMsg: '直接给我看完整沙龙方案。', aiResp: '已展示邀约对象、邀约话术、流程、成交设计和预算建议。', action: 'salon_plan' }
+                ]
+            },
+            history: {
+                title: '历史记录与结果查看',
+                defaultAction: 'history_board',
+                chips: [
+                    { text: '📊 门店历史', input: '把门店分析历史调出来。', action: 'history_board' },
+                    { text: '🎬 IP 历史', input: '把 IP 结果历史调出来。', action: 'history_board' },
+                    { text: '🫖 沙龙历史', input: '把沙龙方案历史调出来。', action: 'history_board' }
+                ],
+                greeting: '这里不是聊天记录堆积，而是结构化产物历史：诊断、定位卡、计划、沙龙方案都能回看。',
+                buttons: [
+                    { text: '🗂️ 查看全部历史', reqMsg: '把最近生成过的结果都调出来给我看看。', aiResp: '已打开历史结果页，可回看门店分析、IP 定位卡和沙龙方案。', action: 'history_board' }
+                ]
+            },
+            customer_service_admin: {
+                title: '智能客服管理台',
+                defaultAction: 'customer_service_admin',
+                chips: [
+                    { text: '🧭 接入配置', input: '查看客服渠道和门店接入状态。', action: 'customer_service_admin' },
+                    { text: '🚨 接管队列', input: '看今天有哪些客诉需要人工接管。', action: 'customer_service_admin' },
+                    { text: '📚 命中优化', input: '查看知识命中和回复优化建议。', action: 'customer_service_admin' }
+                ],
+                greeting: '这是店铺侧智能客服的后台管理视图：先管知识命中、升级规则、人工接管与企微协同，不先做手机端聊天页。',
+                buttons: [
+                    { text: '🚨 查看人工接管队列', reqMsg: '看今天有哪些客诉需要人工接管。', aiResp: '已打开高危客诉、退款和主动要求人工的接管队列。', action: 'customer_service_admin' },
+                    { text: '📚 查看回复策略优化', reqMsg: '查看知识命中和回复优化建议。', aiResp: '已打开客服回复策略、命中统计和优化建议。', action: 'customer_service_admin' }
+                ]
+            },
+        };
+
+        const navNodes = document.querySelectorAll('.nav-item');
+        navNodes.forEach(node => node.addEventListener('click', () => switchContext(node.dataset.context)));
+        document.querySelectorAll('.overview-box').forEach(node => {
+            node.addEventListener('click', () => {
+                performAction({
+                    ctx: node.dataset.ctx,
+                    action: node.dataset.action,
+                    reqMsg: node.dataset.prompt,
+                    aiResp: node.dataset.response
+                });
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', () => switchContext('home'));
+
+        function switchContext(ctxName) {
+            currentContext = ctxName;
+            navNodes.forEach(el => el.classList.toggle('active', el.dataset.context === ctxName));
+            const ctx = contexts[ctxName] || contexts.home;
+            topTitle.innerText = ctx.title;
+            renderQuickActions(ctx.chips || []);
+            renderChatContext(ctx);
+            renderWorkspace(ctx.defaultAction || 'dashboard');
+        }
+
+        function renderQuickActions(chips) {
+            quickActions.innerHTML = '';
+            chips.forEach(chip => {
+                const el = document.createElement('div');
+                el.className = 'quick-action-chip';
+                el.innerText = chip.text;
+                el.addEventListener('click', () => {
+                    appendMsg(chip.input, 'user');
+                    setTimeout(() => {
+                        appendMsg('收到，我会把结构化结果更新到左侧工作区。', 'ai');
+                        renderWorkspace(chip.action);
+                    }, 260);
+                });
+                quickActions.appendChild(el);
+            });
+        }
+
+        function getWorkflowKey() {
+            return currentContext === 'ip' || currentContext === 'store' ? currentContext : null;
+        }
+
+        function pushWorkflowMessage(role, content) {
+            const workflowKey = getWorkflowKey();
+            if (!workflowKey) return;
+            const db = lmDB.get();
+            db.workflow[workflowKey].transcript.push({ role, content });
+            lmDB.save(db);
+        }
+
+        function appendChatBubble(text, type) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.innerHTML = text;
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function renderChatContext(ctx) {
+            chatHistory.innerHTML = '';
+            const workflowKey = getWorkflowKey();
+            if (workflowKey) {
+                const db = lmDB.get();
+                const transcript = db.workflow[workflowKey].transcript || [];
+                transcript.forEach(item => appendChatBubble(item.content, item.role === 'user' ? 'user' : 'ai'));
+                if ((ctx.buttons || []).length) {
+                    const actionBox = document.createElement('div');
+                    actionBox.className = 'msg ai';
+                    actionBox.innerHTML = '<div style="margin-bottom:8px;">你也可以从这里继续推进当前流程：</div>';
+                    ctx.buttons.forEach(btn => {
+                        const button = document.createElement('button');
+                        button.className = 'wizard-btn';
+                        button.textContent = btn.text;
+                        button.addEventListener('click', () => {
+                            button.classList.add('done');
+                            appendMsg(btn.reqMsg, 'user');
+                            setTimeout(() => {
+                                appendMsg(btn.aiResp, 'ai');
+                                renderWorkspace(btn.action);
+                            }, 320);
+                        });
+                        actionBox.appendChild(button);
+                    });
+                    chatHistory.appendChild(actionBox);
+                }
+                return;
+            }
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'msg ai';
+            const intro = document.createElement('div');
+            intro.innerHTML = ctx.greeting || '';
+            msgDiv.appendChild(intro);
+            (ctx.buttons || []).forEach(btn => {
+                const button = document.createElement('button');
+                button.className = 'wizard-btn';
+                button.textContent = btn.text;
+                button.addEventListener('click', () => {
+                    button.classList.add('done');
+                    appendMsg(btn.reqMsg, 'user');
+                    setTimeout(() => {
+                        appendMsg(btn.aiResp, 'ai');
+                        renderWorkspace(btn.action);
+                    }, 320);
+                });
+                msgDiv.appendChild(button);
+            });
+            chatHistory.appendChild(msgDiv);
+        }
+
+        function performAction({ ctx, action, reqMsg, aiResp }) {
+            switchContext(ctx);
+            setTimeout(() => {
+                appendMsg(reqMsg, 'user');
+                setTimeout(() => {
+                    appendMsg(aiResp, 'ai');
+                    renderWorkspace(action);
+                }, 280);
+            }, 120);
+        }
+
+        function appendMsg(text, type) {
+            appendChatBubble(text, type);
+            pushWorkflowMessage(type === 'user' ? 'user' : 'ai', text);
+        }
+
+        function sendCustomMsg() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if (!val) return;
+            appendMsg(val, 'user');
+            input.value = '';
+            setTimeout(() => appendMsg('收到。我会基于当前智能体上下文继续追问，并把左侧结果同步更新。', 'ai'), 260);
+        }
+
+        function money(v) { return `¥${Number(v).toLocaleString('zh-CN')}`; }
+        function renderMetricCard(label, value, hint, color='var(--primary)') { return `<div class="data-card"><div style="font-size:12px;color:var(--text-muted);">${label}</div><div style="font-size:26px;font-weight:800;color:${color};margin-top:6px;">${value}</div><div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.6;">${hint}</div></div>`; }
+        function renderTabBar(items) { return `<div class="tab-row">${items.map(item => `<button class="tab-btn" onclick="renderWorkspace('${item.action}')">${item.label}</button>`).join('')}</div>`; }
+        function renderProgressList(progress) { return `<div class="progress-stack">${progress.map(item => `<div class="progress-item">${item.status === 'done' ? '✅' : item.status === 'current' ? '⏳' : '○'} ${item.label}</div>`).join('')}</div>`; }
+        function getCurrentIpContent() {
+            const db = lmDB.get();
+            const key = db.workflow.ip.currentDay || 'day3';
+            return db.ipArtifacts.contentGeneration[key] || db.ipArtifacts.contentGeneration.day3;
+        }
+        function getCurrentShootingGuide() {
+            const db = lmDB.get();
+            const key = db.workflow.ip.currentDay || 'day3';
+            return db.ipArtifacts.shootingGuide[key] || db.ipArtifacts.shootingGuide.day3;
+        }
+        function setIpStageDirect(stage) {
+            const stateMeta = {
+                q1: [12, '基础身份采集中'],
+                q2: [20, '门店情况采集中'],
+                q3: [28, '表达风格采集中'],
+                q4: [38, '故事与信念采集中'],
+                q5: [48, '内容能力采集中'],
+                q6: [58, '平台资源采集中'],
+                positioning: [68, '正在整理定位卡'],
+                plan: [76, '正在生成30天计划'],
+                calendar: [84, '正在拆分成日历执行板'],
+                content: [90, '正在生成今日文案'],
+                shooting: [95, '正在生成拍摄指导'],
+                prompts: [100, '平台提示词已生成']
+            };
+            const [percent, label] = stateMeta[stage] || [100, '已完成'];
+            lmDB.setIpStage(stage, percent, label);
+        }
+
+        function continueIpTo(targetStage, userMsg, aiMsg, action) {
+            setIpStageDirect(targetStage);
+            appendMsg(userMsg, 'user');
+            setTimeout(() => {
+                appendMsg(aiMsg, 'ai');
+                renderWorkspace(action);
+            }, 260);
+        }
+
+        function setIpDay(dayId, action, prompt) {
+            lmDB.setPath('workflow.ip.currentDay', dayId);
+            const stageMap = {
+                ip_content: 'content',
+                ip_shooting: 'shooting',
+                ip_prompts: 'prompts'
+            };
+            if (stageMap[action]) setIpStageDirect(stageMap[action]);
+            appendMsg(prompt, 'user');
+            setTimeout(() => {
+                appendMsg('好的，我会基于这一天的任务，把左侧工作区切到对应执行视图。', 'ai');
+                renderWorkspace(action);
+            }, 260);
+        }
+        function advanceIpFlow() {
+            const db = lmDB.get();
+            const stage = db.workflow.ip.stage;
+            const order = ['q1','q2','q3','q4','q5','q6','positioning','plan','calendar','content','shooting','prompts'];
+            const idx = order.indexOf(stage);
+            const next = order[Math.min(idx + 1, order.length - 1)];
+            const stateMeta = {
+                q1: [12, '基础身份采集中'],
+                q2: [20, '门店情况采集中'],
+                q3: [28, '表达风格采集中'],
+                q4: [38, '故事与信念采集中'],
+                q5: [48, '内容能力采集中'],
+                q6: [58, '平台资源采集中'],
+                positioning: [68, '正在整理定位卡'],
+                plan: [76, '正在生成30天计划'],
+                calendar: [84, '正在拆分成日历执行板'],
+                content: [90, '正在生成今日文案'],
+                shooting: [95, '正在生成拍摄指导'],
+                prompts: [100, '平台提示词已生成']
+            };
+            const [percent, label] = stateMeta[next] || [100, '已完成'];
+            lmDB.setIpStage(next, percent, label);
+            const messages = {
+                q2: '收到，你是有 15 年经验、自己开店的老板，这个基础身份已经清楚了。下一步我只确认这一项：门店状况——面积、床位、员工、月均业绩、想解决什么问题？',
+                q3: '门店状况我已经记住了：120平、5张床、月营收 15-30 万。下一步我继续确认：你是什么样的人——说话风格、穿衣风格、做事风格？',
+                q4: '好的，你的表达气质已经很清楚了：犀利率真、轻奢专业、不喜欢空话。下一步我继续确认：你的故事和信念——入行原因、高光时刻、踩过的坑、底线？',
+                q5: '故事和信念这部分已经够用了，这决定了你的视频不是“教人卖卡”，而是“说真话、讲经验”。下一步我只确认：内容能力——擅长内容、时间投入、拍摄经验、最怕什么？',
+                q6: '内容能力也收完整了：你每周能拿 3-5 小时拍内容，但镜头会紧张。最后一步我确认：门店资源与平台——拍摄位、客户能否出镜、主平台？',
+                positioning: '资源和平台我已经补全。下一步我先把左侧这份 IP 定位卡整理出来，给你看第一版成形结果。',
+                plan: '定位卡出来后，下一步我继续往下生成 30 天启动计划。',
+                calendar: '30 天计划已经生成，下一步我把它拆成按天执行的日历看板给你。',
+                content: '日历看板出来了。下一步我基于今天这一天，直接给你出完整文案。',
+                shooting: '文案有了。下一步我把今天这条该怎么拍具体拆给你。',
+                prompts: '最后一步，我把抖音、视频号、小红书三套可直接复制使用的提示词给你。'
+            };
+            if (messages[next]) appendMsg(messages[next], 'ai');
+            const actionMap = { q1:'ip_flow', q2:'ip_flow', q3:'ip_flow', q4:'ip_flow', q5:'ip_flow', q6:'ip_flow', positioning:'ip_positioning', plan:'ip_plan', calendar:'ip_calendar', content:'ip_content', shooting:'ip_shooting', prompts:'ip_prompts' };
+            renderWorkspace(actionMap[next]);
+        }
+        function advanceStoreFlow(nextStage) {
+            const stateMeta = {
+                intake: [8, '门店基础信息确认中'],
+                template: [18, '模板与导入方式确认中'],
+                validating: [32, '模板校验中'],
+                mapping: [45, '字段映射中'],
+                supplement: [58, '缺失字段补录中'],
+                calculating: [72, '指标计算中'],
+                alerts: [84, '预警判断中'],
+                diagnosis: [92, '诊断与建议生成中'],
+                completed: [100, '诊断结果已生成']
+            };
+            const [percent, label] = stateMeta[nextStage] || [100, '已完成'];
+            lmDB.setStoreStage(nextStage, percent, label);
+            const stageMessages = {
+                template: '好的，门店基础信息我已经确认。下一步进入模板选择与上传。',
+                validating: '文件已上传，我正在做模板校验和字段识别。',
+                mapping: '校验通过，正在做字段映射和标准化。',
+                supplement: '有少量缺失字段，我先用对话帮你补录。',
+                calculating: '补录完成，开始计算核心指标。',
+                alerts: '指标计算完成，开始生成预警判断。',
+                diagnosis: '预警已经出来了，接下来生成诊断和行动建议。',
+                completed: '诊断报告已经生成完毕，左侧是你最终会看到的门店分析结果。'
+            };
+            if (stageMessages[nextStage]) appendMsg(stageMessages[nextStage], 'ai');
+            const renderMap = { intake:'store_flow', template:'store_upload', validating:'store_processing', mapping:'store_processing', supplement:'store_processing', calculating:'store_processing', alerts:'store_processing', diagnosis:'store_processing', completed:'store_result' };
+            renderWorkspace(renderMap[nextStage]);
+        }
+
+        function renderWorkspace(type) {
+            const db = lmDB.get();
+            const store = db.storeArtifacts;
+            const ip = db.ipArtifacts;
+            const salon = db.salonArtifacts;
+            const ipFlow = db.workflow.ip;
+            const storeFlow = db.workflow.store;
+
+        if (type === 'dashboard') {
+                wsTitle.innerHTML = '🏠 今日工作台';
+                wsContent.innerHTML = `<div class="grid-two" style="height:100%; align-items:start;"><div class="list-card"><div class="data-card" style="border-left:3px solid var(--primary);"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;">今天先做什么</div><div style="font-size:13px;line-height:1.8;">${db.dashboard.todayFocus}</div></div><div class="grid-two">${renderMetricCard('门店分析状态', storeFlow.stageLabel, `已完成 ${storeFlow.percent}%`, 'var(--warning)')}${renderMetricCard('IP 打造状态', ipFlow.stageLabel, `已完成 ${ipFlow.percent}%`)}</div><div class="grid-two">${renderMetricCard('沙龙建议', '优先做唤醒型沙龙', db.dashboard.salonStatus, 'var(--success)')}${renderMetricCard('历史产物', `${db.history.sessions.length} 类`, '已沉淀门店分析 / IP / 沙龙方案')}</div></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">建议演示顺序</div><ol style="padding-left:18px;line-height:2;color:#fff;font-size:13px;"><li>先跑门店建档 + Excel 导入 + 诊断生成</li><li>再跑 IP 对话采集 + 定位卡 + 30天计划 + 日历 + 文案 + 拍摄指导</li><li>最后再基于门店快照发起沙龙方案</li></ol></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">你现在要给客户看的不是结果，而是过程</div><div style="font-size:13px;line-height:1.8;color:#fff;">右侧对话负责一步步推进，左侧会随着流程的推进，从“待补充 / 处理中”逐步变成最终结果。</div></div></div></div>`;
+                return;
+            }
+
+            if (type === 'store_flow') {
+                wsTitle.innerHTML = '🏪 门店分析 · 真实导入流程';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">Step 1 · 门店基础信息录入</div><div class="step-line"><div class="step-index">Q1</div><div><div style="font-size:13px;color:#fff;">门店名称</div><div style="font-size:12px;color:var(--text-muted);">当前值：${storeFlow.intake.storeName}</div></div></div><div class="step-line"><div class="step-index">Q2</div><div><div style="font-size:13px;color:#fff;">门店面积 / 床位</div><div style="font-size:12px;color:var(--text-muted);">${storeFlow.intake.areaSqm}㎡ / ${storeFlow.intake.bedCount} 张床</div></div></div><div class="step-line"><div class="step-index">Q3</div><div><div style="font-size:13px;color:#fff;">员工数 / 经营年限</div><div style="font-size:12px;color:var(--text-muted);">${storeFlow.intake.staffCount} 人 / ${storeFlow.intake.yearsInBusiness} 年</div></div></div><div class="step-line"><div class="step-index">Q4</div><div><div style="font-size:13px;color:#fff;">系统与核心痛点</div><div style="font-size:12px;color:var(--text-muted);">${storeFlow.intake.posSystem} / ${storeFlow.intake.topPainPoint}</div></div></div><button class="btn-primary" style="margin-top:14px; width:100%;" onclick="advanceStoreFlow('template')">确认基础信息，进入模板上传</button></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">当前流程状态</div><div class="workflow-status">当前阶段：<b>${storeFlow.stageLabel}</b> · 已完成 ${storeFlow.percent}%</div><div style="margin-top:12px;" class="file-chip">📄 演示文件：${storeFlow.fileName}</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">流程进度</div>${renderProgressList(storeFlow.progress)}</div></div></div>`;
+                return;
+            }
+
+            if (type === 'store_upload') {
+                wsTitle.innerHTML = '📥 门店分析 · 上传与映射';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">Step 2 · 数据模板配置</div><div class="file-chip">✅ 标准模板：5 个 Sheet（经营日报 / 员工业绩 / 客户消费 / 项目库存 / 活动数据）</div><div style="margin-top:16px;font-size:13px;color:#fff;line-height:1.9;">支持两种入口：<br>1）Excel / CSV 上传（主路径）<br>2）8 字段最简输入（兜底）</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;"><button class="btn-primary" onclick="showToast('已模拟上传 Excel 模板（演示）'); advanceStoreFlow('validating');">上传 Excel / CSV</button><button class="btn-primary" style="background:transparent;border:1px solid var(--primary);color:var(--primary);" onclick="showToast('已切到 8 字段最简输入（演示）')">切到8字段最简输入</button></div></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">字段映射规则（P0）</div><table class="mini-table"><tr><th>差异项</th><th>策略</th><th>优先级</th></tr><tr><td>顾客ID</td><td>统一用手机号作为唯一 ID</td><td>P0</td></tr><tr><td>项目名称</td><td>标准项目字典自动映射</td><td>P0</td></tr><tr><td>卡项类型</td><td>统一为 储值 / 次数 / 时限 / 套餐</td><td>P0</td></tr><tr><td>字段名差异</td><td>AI 智能匹配 + 人工确认</td><td>P1</td></tr></table></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">当前流程进度</div>${renderProgressList(storeFlow.progress)}</div></div></div>`;
+                return;
+            }
+
+            if (type === 'store_processing') {
+                const stageMap = { validating:['模板校验中','正在检查 sheet 结构、必填字段与格式...'], mapping:['字段映射中','正在把客户自有字段映射成标准字段...'], supplement:['缺失项待补录','检测到少量缺失字段，正在通过对话补齐关键字段...'], calculating:['指标计算中','正在计算流水、消耗、业绩、人效、床效、客单价等核心指标...'], alerts:['预警生成中','正在做三项硬阈值预警和附加预警判断...'], diagnosis:['诊断生成中','正在基于指标、预警和知识库生成基础诊断与 Top 3 行动建议...'] };
+                const [title, desc] = stageMap[storeFlow.stage] || ['处理中','正在推进分析链路...'];
+                const nextStage = storeFlow.stage === 'validating' ? 'mapping' : storeFlow.stage === 'mapping' ? 'supplement' : storeFlow.stage === 'supplement' ? 'calculating' : storeFlow.stage === 'calculating' ? 'alerts' : storeFlow.stage === 'alerts' ? 'diagnosis' : 'completed';
+                wsTitle.innerHTML = '⚙️ 门店分析 · 处理中';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:18px;font-weight:800;color:#fff;">${title}</div><div style="font-size:13px;color:#fff;line-height:1.9;margin-top:12px;">${desc}</div><div style="margin-top:14px;" class="badge info">当前阶段：${storeFlow.stageLabel} · ${storeFlow.percent}%</div><div style="margin-top:12px;font-size:12px;color:var(--text-muted);">完整度：${storeFlow.validation.completenessScore}% ｜ 置信度：${storeFlow.validation.confidenceLevel}</div></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">流程进度</div>${renderProgressList(storeFlow.progress)}</div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">当前校验 / 映射状态</div><div class="workflow-status">缺失字段：${storeFlow.validation.missingFields.join(' / ')}</div><div style="margin-top:10px;">${storeFlow.mappingPreview.map(i => `<div style="font-size:12px;color:#fff;line-height:1.8;">${i.source} → ${i.target}（${i.status}）</div>`).join('')}</div><button class="btn-primary" style="margin-top:14px; width:100%;" onclick="advanceStoreFlow('${nextStage}')">推进到下一阶段</button></div></div></div>`;
+                return;
+            }
+
+            if (type === 'store_result') {
+                wsTitle.innerHTML = '📊 门店分析 · 诊断结果';
+                wsContent.innerHTML = `<div class="grid-three">${renderMetricCard('月度流水', money(store.metrics.revenue), '充+消+实收总额')}${renderMetricCard('月度消耗', money(store.metrics.consumption), '实际服务核销金额')}${renderMetricCard('月度业绩', money(store.metrics.performance), '流水 + 充值 - 退款')}${renderMetricCard('消耗率', `${store.metrics.consumptionRate}%`, '健康线 70%', 'var(--warning)')}${renderMetricCard('人效', money(store.metrics.staffEfficiency), '健康线 15,000+', 'var(--warning)')}${renderMetricCard('床效', money(store.metrics.bedEfficiency), '健康线 18,000+', 'var(--warning)')}</div><div class="grid-two" style="margin-top:16px; align-items:start;"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">三项硬阈值预警 + 附加预警</div>${store.alerts.map(a => `<div style="padding:12px;border-radius:10px;margin-bottom:10px;background:${a.level==='red'?'rgba(255,51,102,0.08)':'rgba(245,158,11,0.08)'};border:1px solid ${a.level==='red'?'rgba(255,51,102,0.2)':'rgba(245,158,11,0.2)'};"><div style="font-size:14px;color:#fff;font-weight:700;">${a.title}</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">当前值：${a.value}｜标准：${a.standard}</div><div style="font-size:13px;color:#fff;margin-top:8px;line-height:1.7;">${a.why}</div></div>`).join('')}</div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">基础诊断</div><div style="line-height:1.8; font-size:13px; color:#fff;">${store.diagnosis.summary}</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">Top 3 问题</div><ol style="padding-left:18px;line-height:2;color:#fff;font-size:13px;">${store.diagnosis.topProblems.map(i => `<li>${i}</li>`).join('')}</ol></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">Top 3 行动建议</div><ol style="padding-left:18px;line-height:2;color:#fff;font-size:13px;">${store.diagnosis.actionPlan.map(i => `<li>${i}</li>`).join('')}</ol><button class="btn-primary" style="width:100%; margin-top:12px;" onclick="performAction({ctx:'salon', action:'salon_recommend', reqMsg:'基于这次门店分析结果，直接给我生成一个唤醒沉睡客的沙龙推荐。', aiResp:'已基于最新门店快照生成沙龙推荐。'})">基于本次分析发起沙龙策划</button></div></div></div>`;
+                return;
+            }
+
+            if (type === 'ip_flow') {
+                const steps = [
+                    ['Q1','你是谁：称呼、从业年限、开什么店、在哪个城市', ipFlow.answers.q1],
+                    ['Q2','门店状况：面积、床位、员工、月均业绩、想解决什么问题', ipFlow.answers.q2],
+                    ['Q3','你是什么样的人：说话风格、穿衣风格、做事风格', ipFlow.answers.q3],
+                    ['Q4','你的故事和信念：入行原因、高光时刻、踩过的坑、底线', ipFlow.answers.q4],
+                    ['Q5','内容能力：擅长内容、时间投入、拍摄经验、最怕什么', ipFlow.answers.q5],
+                    ['Q6','门店资源与平台：拍摄位、客户能否出镜、主平台', ipFlow.answers.q6]
+                ];
+                const currentStep = ipFlow.stage.startsWith('q') ? ipFlow.stage.toUpperCase() : '已完成采集';
+                wsTitle.innerHTML = '🧠 IP打造 · 对话采集流程';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">当前采集进度</div><div class="workflow-status" style="margin-bottom:12px;">当前采集位置：<b>${currentStep}</b> · 已完成 ${ipFlow.percent}%</div><button class="btn-primary" style="margin-bottom:14px; width:100%;" onclick="advanceIpFlow()">继续下一轮对话</button>${steps.map(([idx, q, ans]) => `<div class="step-line"><div class="step-index">${idx}</div><div><div style="font-size:13px;color:#fff;">${q}</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${ans}</div></div></div>`).join('')}</div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">中间画像实时完善</div><div class="workflow-status">当前阶段：<b>${ipFlow.stageLabel}</b></div><div style="font-size:13px;color:#fff;line-height:1.9;margin-top:12px;">随着右侧对话推进，这里会一步步从“基础身份 → 风格 → 故事 → 内容能力 → 资源平台”补齐，不是一开始就把结果给完。</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">流程进度</div>${renderProgressList(ipFlow.progress)}</div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">当前已成形的标签 / 待补字段</div><div style="font-size:13px;color:#fff;line-height:1.9;">已识别标签：${ipFlow.partialProfile.collectedTags.join(' / ')}<br>仍待补齐：${ipFlow.partialProfile.missing.join(' / ')}</div></div></div></div>`;
+                return;
+            }
+
+            if (type === 'ip_positioning') {
+                wsTitle.innerHTML = '📌 IP 定位卡';
+                wsContent.innerHTML = `${renderTabBar([{ label: '30天计划', action: 'ip_plan' }, { label: '日历看板', action: 'ip_calendar' }, { label: '今日文案', action: 'ip_content' }, { label: '拍摄指导', action: 'ip_shooting' }, { label: '平台提示词', action: 'ip_prompts' }])}<div class="data-card" style="border:1px solid rgba(0,229,255,0.25); background:rgba(0,229,255,0.04);"><div style="font-size:18px;font-weight:800;color:#fff;margin-bottom:14px;">📌 IP 定位卡</div><div class="grid-two"><div><div style="line-height:2;font-size:13px;color:#fff;"><div>【身份标签】${ip.positioningCard.identityTag}</div><div>【性格标签】${ip.positioningCard.personalityTag}</div><div>【价值标签】${ip.positioningCard.valueTag}</div><div>【视觉标签】${ip.positioningCard.visualTag}</div><div>【人设一句话】${ip.positioningCard.oneLiner}</div></div></div><div><div style="line-height:2;font-size:13px;color:#fff;"><div>【核心赛道】${ip.positioningCard.coreTrack.join(' / ')}</div><div>【推荐平台】${ip.positioningCard.recommendedPlatform}</div><div>【推荐形式】${ip.positioningCard.recommendedFormat}</div></div><div style="margin-top:12px;" class="badge info">门店年限 ${ip.profile.basic.storeYears} 年 → 老兵经验型</div><div style="margin-top:8px;" class="badge info">月均业绩 ${ip.profile.basic.monthlyRevenueRange} → 有经验可分享</div></div></div><button class="btn-primary" style="margin-top:14px;" onclick="advanceIpFlow()">继续生成30天计划</button></div>`;
+                return;
+            }
+
+            if (type === 'ip_plan') {
+                wsTitle.innerHTML = '🗓️ 30 天启动计划';
+                wsContent.innerHTML = `${renderTabBar([{ label: '日历看板', action: 'ip_calendar' }, { label: '今日文案', action: 'ip_content' }, { label: '拍摄指导', action: 'ip_shooting' }, { label: '平台提示词', action: 'ip_prompts' }])}<div class="list-card">${ip.plan30Day.map(item => `<div class="data-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:16px;font-weight:700;color:#fff;">${item.phase}</div><div class="badge success">${item.focus}</div></div><ul style="padding-left:18px;line-height:2;color:#fff;font-size:13px;">${item.tasks.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;"><button class="btn-primary" onclick="advanceIpFlow()">把周计划展开成日历看板</button><button class="btn-primary" style="background:transparent;border:1px solid var(--primary);color:var(--primary);" onclick="renderWorkspace('ip_calendar')">直接进入日历看板</button></div>`;
+                return;
+            }
+
+            if (type === 'ip_calendar') {
+                wsTitle.innerHTML = '📆 30 天内容日历看板';
+                wsContent.innerHTML = `${renderTabBar([{ label: '定位卡', action: 'ip_positioning' }, { label: '30天计划', action: 'ip_plan' }, { label: '今日文案', action: 'ip_content' }, { label: '拍摄指导', action: 'ip_shooting' }, { label: '平台提示词', action: 'ip_prompts' }])}<div class="data-card" style="margin-bottom:16px;"><div style="font-size:16px;font-weight:700;color:#fff;">${ip.calendarBoard.month}</div><div style="font-size:13px;color:var(--text-muted);margin-top:6px;">点击某一天，右侧对话会继续，左侧会进入当天的文案、拍摄指导或平台提示词。</div></div><div class="calendar-grid">${ip.calendarBoard.days.map(day => `<div class="day-card ${day.status}" onclick="setIpDay('${day.id}','${day.action}','我想继续做 ${day.day} 的内容。')"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;font-weight:700;color:#fff;">${day.day}</div><div class="badge ${day.status==='today'?'success':'info'}">${day.week}</div></div><div style="font-size:13px;color:#fff;margin-top:10px;">${day.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.7;">${day.summary}</div><div style="margin-top:10px;" class="badge ${day.status==='done'?'info':day.status==='today'?'success':'warn'}">${day.status==='done'?'已完成':day.status==='today'?'今天要做':'待执行'} · ${day.taskType}</div></div>`).join('')}</div>`;
+                return;
+            }
+
+            if (type === 'ip_content') {
+                const c = getCurrentIpContent();
+                wsTitle.innerHTML = '✍️ 今日文案生成';
+                wsContent.innerHTML = `${renderTabBar([{ label: '日历看板', action: 'ip_calendar' }, { label: '拍摄指导', action: 'ip_shooting' }, { label: '平台提示词', action: 'ip_prompts' }])}<div class="grid-two"><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">今日选题与标题</div><div class="badge success">选题：${c.topic}</div><div style="font-size:14px;color:#fff;margin-top:12px;"><b>标题：</b>${c.title}</div><div style="font-size:13px;color:#fff;margin-top:10px;line-height:1.8;"><b>开头钩子：</b>${c.hook}</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">结尾 CTA 与评论引导</div><div style="font-size:13px;color:#fff;line-height:1.8;"><b>结尾 CTA：</b>${c.cta}</div><div style="font-size:13px;color:#fff;line-height:1.8;margin-top:10px;"><b>评论区问题：</b>${c.commentPrompt}</div><div style="font-size:13px;color:#fff;line-height:1.8;margin-top:10px;"><b>私域承接：</b>${c.privateLead}</div></div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">完整口播文案</div><div class="prompt-box">${c.script}</div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><button class="btn-primary" onclick="showToast('今日文案已复制（演示）')">复制文案</button><button class="btn-primary" style="background:transparent;border:1px solid var(--primary);color:var(--primary);" onclick="continueIpTo('shooting','继续，下一步给我拍摄指导。','好的，我现在把这条内容的拍摄场景、镜头顺序、站位和兜底方案拆给你。','ip_shooting')">继续到拍摄指导</button></div></div></div>`;
+                return;
+            }
+
+            if (type === 'ip_shooting') {
+                const s = getCurrentShootingGuide();
+                wsTitle.innerHTML = '🎥 今日拍摄指导';
+                wsContent.innerHTML = `${renderTabBar([{ label: '日历看板', action: 'ip_calendar' }, { label: '今日文案', action: 'ip_content' }, { label: '平台提示词', action: 'ip_prompts' }])}<div class="grid-two"><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">场景与镜头顺序</div><div style="font-size:13px;color:#fff;line-height:1.8;"><b>场景：</b>${s.scene}</div><ol style="padding-left:18px;line-height:2;color:#fff;font-size:13px;margin-top:10px;">${s.lensOrder.map(i => `<li>${i}</li>`).join('')}</ol></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">站位、动作与时长</div><div style="font-size:13px;color:#fff;line-height:1.8;"><b>站位与动作：</b>${s.posture}</div><div style="font-size:13px;color:#fff;line-height:1.8;margin-top:8px;"><b>建议时长：</b>${s.duration}</div></div></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">拍摄前准备清单</div><ul style="padding-left:18px;line-height:2;color:#fff;font-size:13px;">${s.prep.map(i => `<li>${i}</li>`).join('')}</ul></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">兜底方案</div><div style="font-size:13px;color:#fff;line-height:1.8;"><b>镜头紧张时：</b>${s.fallback}</div><div style="font-size:13px;color:#fff;line-height:1.8;margin-top:10px;"><b>有无协助的两套方案：</b>${s.teamMode}</div><button class="btn-primary" style="margin-top:14px;" onclick="continueIpTo('prompts','继续，下一步把三个平台的提示词直接给我。','好的，最后我把抖音、视频号、小红书三套可直接复制使用的提示词给你。','ip_prompts')">继续到平台提示词</button></div></div></div>`;
+                return;
+            }
+
+            if (type === 'ip_prompts') {
+                wsTitle.innerHTML = '🧩 平台专用提示词';
+                wsContent.innerHTML = `${renderTabBar([{ label: '日历看板', action: 'ip_calendar' }, { label: '今日文案', action: 'ip_content' }, { label: '拍摄指导', action: 'ip_shooting' }])}<div class="list-card">${[['抖音', ip.platformPrompts.douyin], ['视频号', ip.platformPrompts.shipinhao], ['小红书', ip.platformPrompts.xiaohongshu]].map(([name, p]) => `<div class="data-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:700;color:#fff;">${name} 专用提示词</div><div class="badge info">可直接复制使用</div></div><div class="grid-two" style="margin-top:10px;"><div><div style="font-size:13px;color:#fff;line-height:1.9;"><b>平台目标：</b>${p.target}</div><div style="font-size:13px;color:#fff;line-height:1.9;"><b>人设强调：</b>${p.personaFocus}</div><div style="font-size:13px;color:#fff;line-height:1.9;"><b>语气要求：</b>${p.tone}</div><div style="font-size:13px;color:#fff;line-height:1.9;"><b>输出要求：</b>${p.outputRule}</div><div style="font-size:13px;color:#fff;line-height:1.9;"><b>禁忌项：</b>${p.avoid}</div></div><div><div class="prompt-box">${p.prompt}</div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><button class="btn-primary" onclick="showToast('${name}提示词已复制（演示）')">复制提示词</button><button class="btn-primary" style="background:transparent;border:1px solid var(--primary);color:var(--primary);" onclick="document.getElementById('chat-input').value='请基于${name}提示词继续生成';document.getElementById('chat-input').focus()">填入输入框继续生成</button></div></div></div></div>`).join('')}</div>`;
+                return;
+            }
+
+            if (type === 'salon_collect') {
+                wsTitle.innerHTML = '📝 沙龙需求采集';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">需求采集（Step 1）</div><table class="mini-table"><tr><th>问题</th><th>当前值</th></tr><tr><td>活动目标</td><td>${salon.request.activityGoal}</td></tr><tr><td>目标时间</td><td>${salon.request.targetDate}</td></tr><tr><td>预算区间</td><td>${salon.request.budgetRange}</td></tr><tr><td>历史活动</td><td>${salon.request.historyActivities.join(' / ')}</td></tr><tr><td>客户偏好</td><td>${salon.request.customerPreference.join(' / ')}</td></tr></table></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">自动读取的门店快照</div><div style="font-size:13px; line-height:1.9; color:#fff;"><div>当前活跃客户：${salon.request.activeCustomers} 人</div><div>沉睡客户：${salon.request.sleepingCustomers} 人</div><div>本月业绩达成率：${salon.request.monthlyPerformanceRate}%</div><div>当前主推项目：${salon.request.mainProject}</div></div><div class="badge warn" style="margin-top:12px;">系统已按最近门店分析快照补齐店况上下文</div></div></div>`;
+                return;
+            }
+
+            if (type === 'salon_recommend') {
+                wsTitle.innerHTML = '🎯 沙龙主题推荐';
+                wsContent.innerHTML = `<div class="list-card">${salon.recommendations.map((item, idx) => `<div class="data-card" style="border:${idx===0?'1px solid rgba(16,185,129,0.3)':'1px solid rgba(255,255,255,0.08)'};background:${idx===0?'rgba(16,185,129,0.05)':'rgba(255,255,255,0.03)'};"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:700;color:#fff;">${idx===0?'🥇':'🧩'} 推荐${idx+1}：${item.title}</div><div class="badge ${idx===0?'success':'info'}">匹配度 ${item.match}%</div></div><ul style="padding-left:18px;line-height:1.9;color:#fff;font-size:13px;margin-top:10px;">${item.reasons.map(r => `<li>${r}</li>`).join('')}</ul><div style="font-size:12px;color:var(--text-muted);margin-top:10px;">${item.expected}</div>${idx===0?'<button class="btn-primary" style="margin-top:12px;" onclick="performAction({ctx:\'salon\', action:\'salon_plan\', reqMsg:\'就按小暑养生宴继续，把完整方案给我。\', aiResp:\'已基于小暑养生宴生成完整方案。\'})">选这个主题，生成完整方案</button>':''}</div>`).join('')}</div>`;
+                return;
+            }
+
+            if (type === 'salon_plan') {
+                wsTitle.innerHTML = '📋 完整沙龙方案';
+                wsContent.innerHTML = `<div class="grid-two"><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">主题与邀约对象</div><div class="badge success">主题：${salon.plan.selectedTheme}</div><div style="margin-top:12px;font-size:13px;color:#fff;line-height:1.9;"><div><b>A类必邀：</b>${salon.plan.targetCustomers.a.join('；')}</div><div><b>B类优先邀：</b>${salon.plan.targetCustomers.b.join('；')}</div><div><b>C类补位：</b>${salon.plan.targetCustomers.c.join('；')}</div><div><b>不建议邀约：</b>${salon.plan.targetCustomers.avoid.join('；')}</div></div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">邀约话术</div><div style="font-size:13px; line-height:1.8; color:#fff;">${salon.plan.invitationScript}</div></div></div><div class="list-card"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">流程与成交设计</div><ol style="padding-left:18px;line-height:2;color:#fff;font-size:13px;">${salon.plan.flow.map(f => `<li>${f}</li>`).join('')}</ol><div style="margin-top:10px;font-size:13px;color:#fff;line-height:1.8;"><b>成交设计：</b>${salon.plan.salesDesign.join(' / ')}</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">预算与风险</div><div style="font-size:13px;color:#fff;line-height:1.8;"><b>预算建议：</b>${salon.plan.budget.join(' / ')}</div><ul style="padding-left:18px;line-height:1.9;color:#fff;font-size:13px;margin-top:8px;">${salon.plan.risks.map(r => `<li>${r}</li>`).join('')}</ul></div></div></div>`;
+                return;
+            }
+
+            if (type === 'history_board') {
+                wsTitle.innerHTML = '🗂️ 历史结果与回看';
+                wsContent.innerHTML = `<div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">最近产物历史</div><table class="mini-table"><tr><th>类型</th><th>标题</th><th>更新时间</th><th>状态</th><th>操作</th></tr>${db.history.sessions.map(item => `<tr><td>${item.type}</td><td>${item.title}</td><td>${item.updatedAt}</td><td>${item.status}</td><td><button class="btn-primary" style="padding:6px 12px;" onclick="showToast('已打开历史产物：${item.title}')">回看</button></td></tr>`).join('')}</table></div><div class="grid-three" style="margin-top:16px;">${renderMetricCard('门店分析快照', '1 份有效快照', '供沙龙智能体推荐理由直接读取')}${renderMetricCard('IP 结构化产物', '画像 + 定位卡 + 30天计划', '已补日历看板 / 文案 / 拍摄指导 / 平台提示词')}${renderMetricCard('沙龙方案历史', '1 份', '主题推荐与完整方案已沉淀')}</div>`;
+                return;
+            }
+
+            if (type === 'customer_service_admin') {
+                wsTitle.innerHTML = '🛡️ 客服运营与人工接管';
+                wsContent.innerHTML = `<div class="grid-two"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">接入与回复策略</div><div class="workflow-status">企微状态：${db.admin.customerServiceConfigs[0].channel} / ${db.admin.customerServiceConfigs[0].status}</div><div style="margin-top:12px;font-size:13px;color:#fff;line-height:1.8;">回复模型：${db.admin.customerServiceConfigs[0].replyModel}<br>人工升级阈值：${db.admin.customerServiceConfigs[0].manualThreshold}</div></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">升级规则与敏感词</div><div style="font-size:13px;color:#fff;line-height:1.9;">${db.admin.customerServiceEscalations.map(i => `${i.name} · ${i.severity} · ${i.autoAction}`).join('<br>')}</div></div></div><div class="grid-two" style="margin-top:16px;"><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">人工接管队列</div><table class="mini-table"><tr><th>客户</th><th>门店</th><th>接管人</th><th>原因</th><th>状态</th></tr>${db.admin.customerServiceHandoffs.map(row => `<tr><td>${row.customer}</td><td>${row.store}</td><td>${row.assignee}</td><td>${row.reason}</td><td>${row.status}</td></tr>`).join('')}</table></div><div class="data-card"><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">优化建议</div><div style="font-size:13px;color:#fff;line-height:1.8;">1）把高频问题沉淀为店铺知识命中模板<br>2）把退款 / 投诉 / 毁容 / 主动要求人工 设为直接升级<br>3）把人工接管人从店铺侧显式指定到人<br>4）把闭环记录回流到记忆与上下文模块</div></div></div>`;
+                return;
+            }
+
+            wsTitle.innerHTML = '✨ 商家工作台';
+            wsContent.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;opacity:.4;">请在右侧对话区推进当前智能体流程。</div>`;
+        }
+    </script>
+</body>
+</html>

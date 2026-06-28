@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵谋第一版系统级结论 - H5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f111a;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar {
+            width: 260px;
+            background: rgba(255,255,255,0.02);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .sidebar-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 0 8px;
+            margin-bottom: 28px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+        .nav-item.active {
+            background: rgba(0,229,255,0.1);
+            color: #00e5ff;
+            border-right: 3px solid #00e5ff;
+            border-radius: 10px 0 0 10px;
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 0;
+        }
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .header-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 28px 32px;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .overview-box {
+            padding: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: 0.25s;
+        }
+        .overview-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .overview-value {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .overview-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+        .detail-panel {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-card,
+        .section-card,
+        .signal-card,
+        .split-card,
+        .matrix-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+        }
+        .section-card { scroll-margin-top: 24px; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            padding: 0;
+        }
+        .section-kicker {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .lead-paragraph,
+        .body-paragraph,
+        .signal-card p,
+        .split-card p,
+        .panel-card p,
+        .matrix-card p {
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .body-paragraph + .body-paragraph { margin-top: 12px; }
+        .summary-list,
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        .signal-grid,
+        .strategy-grid,
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .matrix-grid.three {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .signal-card h4,
+        .split-card h4,
+        .matrix-card h4 {
+            margin: 0 0 10px 0;
+            color: #fff;
+            font-size: 15px;
+        }
+        .signal-meta,
+        .split-meta,
+        .matrix-meta {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+            background: rgba(255,255,255,0.01);
+        }
+        th, td {
+            padding: 14px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            vertical-align: top;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        th {
+            background: rgba(12,18,28,0.96);
+            color: #fff;
+            font-weight: 600;
+        }
+        td { color: #dbe4ef; }
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        @media (max-width: 1500px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .detail-panel { position: static; }
+        }
+        @media (max-width: 1100px) {
+            .signal-grid,
+            .strategy-grid,
+            .matrix-grid,
+            .matrix-grid.three { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <div class="sidebar-subtitle">
+            第一版三模块系统级结论<br>
+            从老板娘视角、产品结构到程序员开发拆法的一次性总稿
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-item active" href="#summary"><span>📌</span> 一页结论</a></li>
+            <li><a class="nav-item" href="#owner"><span>👩</span> 老板娘视角</a></li>
+            <li><a class="nav-item" href="#journey"><span>🧭</span> 使用路径</a></li>
+            <li><a class="nav-item" href="#modules"><span>🧩</span> 三模块定位</a></li>
+            <li><a class="nav-item" href="#pages"><span>🖥️</span> 页面结构</a></li>
+            <li><a class="nav-item" href="#engineering"><span>⚙️</span> 程序员开发拆法</a></li>
+            <li><a class="nav-item" href="#rules"><span>📐</span> 规则 vs LLM</a></li>
+            <li><a class="nav-item" href="#pitfalls"><span>⚠️</span> 最易做错点</a></li>
+            <li><a class="nav-item" href="#roadmap"><span>🚀</span> 开发顺序</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div>范围：门店分析 + 沙龙 + IP打造</div>
+            <div>视角：老板娘 / 产品 / 工程</div>
+            <div style="margin-top:8px; color: var(--success);">目标：统一成一个可开发系统</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="title-wrap">
+                <div class="page-title">
+                    <span>灵谋第一版系统级结论</span>
+                </div>
+                <div class="page-meta">不是三个孤立模块的摘要，而是“门店分析中枢 + IP增长引擎 + 沙龙成交引擎”组成的统一经营辅助驾驶舱</div>
+            </div>
+            <div class="header-actions">
+                <div class="header-note">系统级判断稿</div>
+            </div>
+        </div>
+
+        <div class="content-scroll">
+            <div class="overview-grid">
+                <div class="overview-box">
+                    <div class="overview-label">系统本质</div>
+                    <div class="overview-value">经营副驾驶</div>
+                    <div class="overview-desc">不是三个工具，是一个先看清、再安排内容和活动、再复盘的经营辅助系统。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">核心中枢</div>
+                    <div class="overview-value">门店分析</div>
+                    <div class="overview-desc">负责判断问题、严重程度和优先动作，再触发另外两个模块。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">长期引擎</div>
+                    <div class="overview-value">IP打造</div>
+                    <div class="overview-desc">负责线上信任积累、内容节奏、私域引流和长期方向稳定。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">短期成交引擎</div>
+                    <div class="overview-value">沙龙板块</div>
+                    <div class="overview-desc">负责主题推荐、筛客、邀约、现场流程、成交方案和复盘。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">开发核心原则</div>
+                    <div class="overview-value">规则优先，LLM做解释</div>
+                    <div class="overview-desc">计算、分层、阈值、状态机规则化；表达、建议、话术、总结交给 LLM。</div>
+                </div>
+            </div>
+
+            <div class="layout">
+                <div class="main-column">
+                    <section class="section-card" id="summary">
+                        <div class="section-kicker">Summary</div>
+                        <div class="section-title">一页结论</div>
+                        <ul class="summary-list">
+                            <li><strong>这不是三个独立工具，而是一个经营辅助驾驶舱。</strong></li>
+                            <li><strong>门店分析负责判断中枢，IP打造负责长期线上增长，沙龙负责短期线下成交。</strong></li>
+                            <li><strong>老板娘不会按模块理解系统，她只会问：我店哪里有问题、今天该干什么、怎么来人、怎么转钱。</strong></li>
+                            <li><strong>产品结构应该是“首页工作台 + 三个能力模块”，而不是三个平铺菜单。</strong></li>
+                            <li><strong>程序员不能把它做成三个生成页面，而要做成“共享数据底座 + 三套引擎 + 联动逻辑”。</strong></li>
+                            <li><strong>第一版必须坚持：思维赋能，不代执行。</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="owner">
+                        <div class="section-kicker">Owner View</div>
+                        <div class="section-title">站在老板娘角度，这个系统应该怎么被理解</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>第一层：每天看结果</h4>
+                                <div class="signal-meta">先知道店哪里有问题</div>
+                                <p>老板娘最先需要看到的，不是功能列表，而是今天哪些指标异常、哪些客户有风险、哪些项目推不动、今天最该抓哪 3 个动作。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>第二层：每天做动作</h4>
+                                <div class="signal-meta">系统不是讲道理，而是推动作</div>
+                                <p>系统要给出下一步动作：该办什么沙龙、该停什么低价促销、今天该拍什么内容、哪些客户该回访，而不是只展示数字。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>第三层：每天有抓手</h4>
+                                <div class="signal-meta">内容、客户、活动都要能落地</div>
+                                <p>老板娘真正需要的是具体抓手：今日灵感、邀约名单、邀约话术、现场流程、成交三档卡、预算卡、复盘卡，而不是抽象建议。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>第四层：每个月感觉自己变强</h4>
+                                <div class="signal-meta">续费的根源是认知升级</div>
+                                <p>她愿意续费，不是因为系统看起来很聪明，而是因为她开始更会判断门店问题、更知道内容和活动该怎么做、更不靠感觉经营。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="journey">
+                        <div class="section-kicker">Journey</div>
+                        <div class="section-title">老板娘怎么使用这个系统</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>首次使用</h4>
+                                <div class="split-meta">先认识人，再认识店，再给第一批动作</div>
+                                <p>第一步做 IP 对话采集；第二步录门店基础信息和导入数据；第三步系统直接输出三类结果：门店诊断卡、30天内容计划、近期沙龙推荐主题。不是先给菜单，而是先给答案。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>日常使用</h4>
+                                <div class="split-meta">每天 2~5 分钟就够</div>
+                                <p>每天只看：今日经营信号、今日内容动作、今日客户动作、今日建议动作。高频不是“逛系统”，而是看工作台和卡片。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>每周使用</h4>
+                                <div class="split-meta">做方向调整</div>
+                                <p>每周看内容数据反馈、门店核心指标变化、本周最该优先动作，以及下周是继续内容、做活动，还是先调整结构。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>每月使用</h4>
+                                <div class="split-meta">做复盘和计划衔接</div>
+                                <p>每月要做三件事：月度经营复盘、月度 IP 复盘、下月计划更新。订阅逻辑的真正成立点，就是“复盘 → 下月继续”。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="modules">
+                        <div class="section-kicker">Modules</div>
+                        <div class="section-title">三个模块在系统里的正确位置</div>
+                        <div class="matrix-grid three">
+                            <div class="matrix-card">
+                                <h4>门店分析</h4>
+                                <div class="matrix-meta">判断中枢，不是万能大脑</div>
+                                <p>负责问题定位、严重程度、优先级、复盘节奏，并决定是否该触发沙龙或内容模块。它不是财务软件，也不是完整经营顾问系统。</p>
+                            </div>
+                            <div class="matrix-card">
+                                <h4>IP打造</h4>
+                                <div class="matrix-meta">长期线上信任资产生产系统</div>
+                                <p>负责建立老板娘的人设、内容方向、30天节奏、打卡与复盘，不是简单写文案。核心是持续内容经营，而不是一次性交付。</p>
+                            </div>
+                            <div class="matrix-card">
+                                <h4>沙龙板块</h4>
+                                <div class="matrix-meta">线下活动成交操作系统</div>
+                                <p>负责智能推荐主题、筛客、邀约、流程、成交和复盘，不是活动模板库，也不是自动邀约机器人。</p>
+                            </div>
+                        </div>
+                        <p class="body-paragraph" style="margin-top:18px;"><strong>真实主链路：</strong>先看清 → 再做内容 → 再做活动 → 再复盘 → 再调整。</p>
+                    </section>
+
+                    <section class="section-card" id="pages">
+                        <div class="section-kicker">Pages</div>
+                        <div class="section-title">这个系统应该长成什么页面结构</div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>层级</th>
+                                        <th>页面</th>
+                                        <th>作用</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>首页</strong></td>
+                                        <td>今日工作台</td>
+                                        <td>集中展示今日经营信号、内容动作、客户动作、优先建议</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>IP打造</strong></td>
+                                        <td>对话采集 / 定位卡 / 30天计划 / 灵感卡 / 打卡页 / 周月报</td>
+                                        <td>形成老板娘线上内容经营闭环</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>沙龙</strong></td>
+                                        <td>入口 / 需求采集 / 主题推荐 / 筛客 / 邀约 / 流程 / 成交 / 预算 / 复盘</td>
+                                        <td>形成线下活动成交闭环</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>门店分析</strong></td>
+                                        <td>门店信息 / 数据导入 / 指标看板 / 日报 / 周报 / 月报 / 预警中心 / 建议页</td>
+                                        <td>形成门店健康诊断闭环</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="body-paragraph" style="margin-top:14px;">重点不是页面数量，而是首页必须像经营待办中心，而不是一个传统左侧菜单后台。</p>
+                    </section>
+
+                    <section class="section-card" id="engineering">
+                        <div class="section-kicker">Engineering</div>
+                        <div class="section-title">程序员到底该怎么拆和开发</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>先做共享数据底座</h4>
+                                <div class="signal-meta">不先统一数据模型，后面联动全是假</div>
+                                <p>先统一 store_profile、owner_profile、customer_profile、daily_store_metrics、employee_metrics、content_task、salon_event、reports/alerts/suggestions 这些核心结构。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>再做三条最小闭环</h4>
+                                <div class="signal-meta">不要三个模块同时全量爆炸</div>
+                                <p>先跑通：门店分析闭环、IP打造闭环、沙龙闭环。先让每条链路能“采集 → 生成 → 回流 → 复盘”，再谈高级增强。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>再做联动</h4>
+                                <div class="signal-meta">联动最少先做三条</div>
+                                <p>门店分析推沙龙、门店分析推内容方向、沙龙复盘反哺门店分析和客户标签。这三条联动跑不通，系统就只是三个页面。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>最后才上升级层</h4>
+                                <div class="signal-meta">先活，再长</div>
+                                <p>V1.5 多系统接入，V2.0 付费增值，V3.0 深策略，V4.0 商业生态。不要先追远期想象，把 1.0 做死。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="rules">
+                        <div class="section-kicker">Rules vs LLM</div>
+                        <div class="section-title">哪些必须规则化，哪些可以交给 LLM</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>必须规则化 / 结构化</h4>
+                                <div class="split-meta">可测、可复核、可追责</div>
+                                <ul class="bullet-list">
+                                    <li>指标计算</li>
+                                    <li>预警阈值判断</li>
+                                    <li>数据校验与字段映射</li>
+                                    <li>客户分层基础逻辑</li>
+                                    <li>打卡状态与计划日历</li>
+                                    <li>预算估算基础公式</li>
+                                    <li>成交三档规则</li>
+                                </ul>
+                            </div>
+                            <div class="split-card">
+                                <h4>适合交给 LLM</h4>
+                                <div class="split-meta">表达、解释、推荐、人话化</div>
+                                <ul class="bullet-list">
+                                    <li>邀约话术润色</li>
+                                    <li>IP定位文字表达</li>
+                                    <li>内容选题初稿</li>
+                                    <li>推荐主题的解释</li>
+                                    <li>门店问题归因的人话版本</li>
+                                    <li>行动建议的人话组织</li>
+                                    <li>周报 / 月报总结语言</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="body-paragraph" style="margin-top:14px;"><strong>原则：</strong> 计算、判断、阈值、分层 → 规则优先；表达、解释、推荐、文案 → LLM 优先。</p>
+                    </section>
+
+                    <section class="section-card" id="pitfalls">
+                        <div class="section-kicker">Pitfalls</div>
+                        <div class="section-title">这个系统最容易被做错的地方</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>错法 1：做成三个孤立页面</h4>
+                                <div class="signal-meta">结果：三个工具，不是一个系统</div>
+                                <p>这样只会得到一个内容工具、一个活动工具、一个报表工具，而不是门店经营副驾驶。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>错法 2：老板娘自己猜先点哪个模块</h4>
+                                <div class="signal-meta">结果：系统看起来强，用起来乱</div>
+                                <p>正确做法是首页先推“你现在最该做什么”，而不是让她在三个模块之间猜。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>错法 3：门店分析只剩数字</h4>
+                                <div class="signal-meta">结果：报表感很强，决策价值很弱</div>
+                                <p>数字不值钱，值钱的是为什么这样、先做什么、这件事和内容/活动有什么关系。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>错法 4：IP 打造只剩写文案</h4>
+                                <div class="signal-meta">结果：会被当成普通内容工具</div>
+                                <p>它真正值钱的是节奏、路线、打卡、复盘和长期方向稳定，而不是口播稿本身。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>错法 5：沙龙做成模板库</h4>
+                                <div class="signal-meta">结果：老板还得自己拼全案</div>
+                                <p>必须是推荐、筛客、邀约、流程、成交、复盘整套输出，而不是让老板自己翻活动模板。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>错法 6：过早追求全自动执行</h4>
+                                <div class="signal-meta">结果：系统承诺过头，现场落地失真</div>
+                                <p>第一版必须坚持“思维赋能，不代执行”，否则很快滑向不可信的自动化演示系统。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="roadmap">
+                        <div class="section-kicker">Roadmap</div>
+                        <div class="section-title">如果现在就开工，应该按什么顺序做</div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>阶段</th>
+                                        <th>先做什么</th>
+                                        <th>目标</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Phase 1</strong></td>
+                                        <td>共享数据底座</td>
+                                        <td>统一门店、老板、客户、经营、内容、活动、报告数据结构</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phase 2</strong></td>
+                                        <td>三条最小闭环</td>
+                                        <td>门店分析 1.0、IP打造 1.0、沙龙 1.0 各自独立跑通</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phase 3</strong></td>
+                                        <td>最小联动</td>
+                                        <td>门店分析推沙龙 / 内容；沙龙复盘回流客户标签与门店分析</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phase 4</strong></td>
+                                        <td>升级层</td>
+                                        <td>V1.5 多系统接入，V2.0 付费增值，V3.0 深策略，V4.0 商业生态</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="body-paragraph" style="margin-top:14px;"><strong>最简执行建议：</strong> 先把共享数据层和三条最小闭环跑通，再谈联动和升级层。先活下来，别先做大。</p>
+                    </section>
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                            <div class="pulse-dot"></div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">最关键的系统判断</div>
+                        </div>
+                        <p><strong>高确定性结论：</strong> 门店分析是判断中枢，IP打造是长期增长引擎，沙龙是短期成交引擎。三者不是平铺，而是顺序协同关系。</p>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>一句产品描述：</strong></p>
+                            <p>灵谋是你的门店经营副驾驶。它先帮你看清问题，再帮你安排内容、活动和客户动作，但不会替你做人情、替你成交。</p>
+                        </div>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>一句工程描述：</strong></p>
+                            <p>这是一个“共享数据底座 + 三套引擎 + 联动逻辑 + 规则 / LLM 混合架构”的系统，不是三个生成页面。</p>
+                        </div>
+                    </div>
+                    <div class="panel-card footer-note">
+                        这份 H5 只承载系统级结论，不替代程序员原始交付文档。它的作用是把老板娘视角、产品结构和工程拆法统一起来，避免三个模块越做越散。
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

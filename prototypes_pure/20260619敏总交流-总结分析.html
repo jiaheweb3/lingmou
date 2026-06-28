@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20260619敏总交流 - 总结分析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f111a;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar {
+            width: 250px;
+            background: rgba(255,255,255,0.02);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .sidebar-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 0 8px;
+            margin-bottom: 28px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+        .nav-item.active {
+            background: rgba(0,229,255,0.1);
+            color: #00e5ff;
+            border-right: 3px solid #00e5ff;
+            border-radius: 10px 0 0 10px;
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 0;
+        }
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .header-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 28px 32px;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .overview-box {
+            padding: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: 0.25s;
+        }
+        .overview-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .overview-value {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .overview-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+        .detail-panel {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-card,
+        .section-card,
+        .signal-card,
+        .split-card,
+        .priority-card,
+        .quote-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+        }
+        .section-card { scroll-margin-top: 24px; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            padding: 0;
+        }
+        .section-kicker {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .lead-paragraph,
+        .body-paragraph,
+        .priority-card p,
+        .signal-card p,
+        .split-card p,
+        .panel-card p,
+        .quote-card p {
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .body-paragraph + .body-paragraph { margin-top: 12px; }
+        .summary-list,
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #dbe4ef;
+            font-size: 14px;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        .signal-grid,
+        .priority-grid,
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .priority-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .signal-card h4,
+        .priority-card h4,
+        .split-card h4,
+        .quote-card h4 {
+            margin: 0 0 10px 0;
+            color: #fff;
+            font-size: 15px;
+        }
+        .signal-meta,
+        .priority-meta,
+        .split-meta,
+        .quote-meta {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .split-card { height: 100%; }
+        .price-table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+            background: rgba(255,255,255,0.01);
+        }
+        th, td {
+            padding: 14px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            vertical-align: top;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        th {
+            background: rgba(12,18,28,0.96);
+            color: #fff;
+            font-weight: 600;
+        }
+        td { color: #dbe4ef; }
+        .label-tag {
+            display: inline-flex;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .tag-high { background: rgba(0,229,255,0.12); color: var(--primary); border-color: rgba(0,229,255,0.25); }
+        .tag-mid { background: rgba(16,185,129,0.12); color: var(--success); border-color: rgba(16,185,129,0.25); }
+        .tag-low { background: rgba(255,255,255,0.08); color: #dbe4ef; border-color: rgba(255,255,255,0.14); }
+        .tag-warn { background: rgba(255,51,102,0.12); color: var(--warning); border-color: rgba(255,51,102,0.25); }
+        .quote-card blockquote {
+            margin: 0;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.9;
+            font-weight: 500;
+        }
+        .quote-source {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        @media (max-width: 1500px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .detail-panel { position: static; }
+        }
+        @media (max-width: 1100px) {
+            .signal-grid,
+            .priority-grid,
+            .strategy-grid,
+            .priority-grid.three { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <div class="logo-text">灵谋 AI</div>
+        </div>
+        <div class="sidebar-subtitle">
+            2026-06-19 敏总交流总结分析<br>
+            一次性整合：总结、判断、医美切入、卖点、定价、试点、风险、下一步
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-item active" href="#summary"><span>📌</span> 一页结论</a></li>
+            <li><a class="nav-item" href="#signals"><span>📡</span> 核心信号</a></li>
+            <li><a class="nav-item" href="#judgement"><span>🧠</span> 产品判断</a></li>
+            <li><a class="nav-item" href="#priority"><span>🎯</span> 客户优先级</a></li>
+            <li><a class="nav-item" href="#pricing"><span>💰</span> 定价启发</a></li>
+            <li><a class="nav-item" href="#med-entry"><span>🏥</span> 医美切入策略</a></li>
+            <li><a class="nav-item" href="#alignment"><span>🧭</span> 战略对齐</a></li>
+            <li><a class="nav-item" href="#actions"><span>⚡</span> 下一步</a></li>
+            <li><a class="nav-item" href="#quotes"><span>🗣️</span> 关键原话</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div>日期：2026-06-19</div>
+            <div>来源：敏总交流转录</div>
+            <div style="margin-top: 8px; color: var(--success);">用途：产品 / 商业 / 路线判断</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="title-wrap">
+                <div class="page-title">
+                    <span>20260619敏总交流 · 总结分析</span>
+                </div>
+                <div class="page-meta">把高噪音会议转录一次性压成完整策略包：会议信号、产品判断、医美切入、卖点、定价、试点、风险和下一步</div>
+            </div>
+            <div class="header-actions">
+                <div class="header-note">内容源：会议转录 + 语义整理</div>
+                <a class="back-btn" href="../docs/20260619敏总交流-总结分析.md">查看 Markdown 主稿</a>
+            </div>
+        </div>
+
+        <div class="content-scroll">
+            <div class="overview-grid">
+                <div class="overview-box">
+                    <div class="overview-label">产品定位</div>
+                    <div class="overview-value">助手层，不替换系统</div>
+                    <div class="overview-desc">不是再做一个基础系统，而是叠加在现有系统之上的 AI 顾问 / 智脑层。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">优先客群</div>
+                    <div class="overview-value">小型单体医美机构</div>
+                    <div class="overview-desc">售后、回访、满意度、客服与数据整理痛点强，且付费意愿更高。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">第一刀</div>
+                    <div class="overview-value">医美客户经营助理</div>
+                    <div class="overview-desc">先卖回访、沉淀、提醒、跟进，不卖一整个全新系统。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">定价提醒</div>
+                    <div class="overview-value">1980 不是全客群价</div>
+                    <div class="overview-desc">单店锚点可以存在，但必须拆出多店版和定制版逻辑。</div>
+                </div>
+                <div class="overview-box">
+                    <div class="overview-label">关键动作</div>
+                    <div class="overview-value">先打 3~5 家试点</div>
+                    <div class="overview-desc">先用单体医美机构验证回访、老板看板、持续互动和续费意愿。</div>
+                </div>
+            </div>
+
+            <div class="layout">
+                <div class="main-column">
+                    <section class="section-card" id="summary">
+                        <div class="section-kicker">Summary</div>
+                        <div class="section-title">一页结论</div>
+                        <ul class="summary-list">
+                            <li><strong>灵谋AI更适合被表述为垂直行业 AI 助手层 / 经营辅助层</strong>，而不是替换现有系统。</li>
+                            <li><strong>真正容易被客户感知价值的，不是功能更多，而是主动推送、长期记忆、老板看板、客服回访与持续客户承接。</strong></li>
+                            <li><strong>小型单体医美 / 轻医美机构，比普通生美小店更值得优先验证。</strong></li>
+                            <li><strong>1980/月只能作为某类单店的试用锚点，不能作为全客群统一价格。</strong></li>
+                            <li><strong>现阶段不要试图全面替代头部系统，而要在 1~3 个高价值点打穿。</strong></li>
+                            <li><strong>必须让真正懂行业落地的人来过系统。</strong></li>
+                            <li><strong>这次交流强化了灵谋长期方向，但不等于当前首发MVP立刻要改成医美大系统。</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="section-card" id="signals">
+                        <div class="section-kicker">Signals</div>
+                        <div class="section-title">会议明确信号</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>产品定位信号</h4>
+                                <div class="signal-meta">系统之上，而不是系统替代</div>
+                                <p>市场上不是没有系统，而是现有系统大多停留在记录和操作层。对方真正认可的是：不要求客户换系统，而是在现有系统之上，加一个会主动分析、主动提醒、主动跟进的 AI 助手层。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>客户类型信号</h4>
+                                <div class="signal-meta">优质门店 &gt; 小店；医美 &gt; 弱生美</div>
+                                <p>普通生美小店认知低、预算低、成交效率差。相反，中型单店、小连锁，以及单体医美 / 轻医美机构，更容易理解价值并愿意为解决真实痛点付费。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>核心需求信号</h4>
+                                <div class="signal-meta">主动经营，而不是被动回答</div>
+                                <p>老板希望系统能每天告诉他今天该看什么、抓什么、推什么；客户端希望有持续互动和回访；员工端希望有持续训练与成长路径。大家需要的是主动型 agent，不是聊天入口。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>定价信号</h4>
+                                <div class="signal-meta">单店锚点不等于企业价格体系</div>
+                                <p>一家门店、十家门店、一百家门店不可能一个价格。1980/月可以是单店试用价，但如果面对连锁还用同一口径，会立刻暴露商业模型不成熟。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>落地信号</h4>
+                                <div class="signal-meta">先找人挑毛病，再去放大销售</div>
+                                <p>行业里已经有成熟系统和成熟玩家。灵谋不是不能做，而是不能只凭技术视角判断产品价值，必须找真正懂门店落地的人过一遍系统。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>差异化信号</h4>
+                                <div class="signal-meta">长期记忆 + 门店私有上下文</div>
+                                <p>对方对“长期记忆”“门店知识输入”“客户习惯沉淀”“顾客需求自动回传后台”这些能力明显更有感觉，这说明你们真正该讲的是“共生型系统”，不是通用大模型能力。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="judgement">
+                        <div class="section-kicker">Judgement</div>
+                        <div class="section-title">对灵谋的产品判断</div>
+                        <p class="lead-paragraph">这次交流最有价值的地方，不是提出更多功能，而是把灵谋AI应该怎么卖、卖给谁、凭什么被接受，讲得比之前更清楚了。</p>
+                        <p class="body-paragraph"><strong>第一，灵谋当前更适合卖成“AI经营助手层”</strong>，不是让客户替换原有系统。优质门店和连锁店本身已经有系统，切换成本高，唯一可行的切法，是先叠加一个更聪明的大脑层。</p>
+                        <p class="body-paragraph"><strong>第二，真正有差异化潜力的不是基础管理，而是主动推送、客户持续承接、长期记忆和老板看板。</strong> 如果只是做一套更像 CRM 的后台，那你们会被成熟系统压着打。</p>
+                        <p class="body-paragraph"><strong>第三，现阶段不适合同时服务所有门店、所有赛道、所有规模客户。</strong> 必须挑一批愿意付费、问题刚、容易试的客户先打穿。</p>
+                    </section>
+
+                    <section class="section-card" id="priority">
+                        <div class="section-kicker">Priority</div>
+                        <div class="section-title">目标客户与优先级判断</div>
+                        <div class="priority-grid three">
+                            <div class="priority-card">
+                                <h4>第一优先</h4>
+                                <div class="priority-meta">小型单体医美 / 轻医美机构</div>
+                                <p>它们有强售后、回访、满意度、客服与数据整理需求，且每月两三千元的投入容易成立。对灵谋来说，这是最可能快速感知价值、形成付费验证的一批客户。</p>
+                                <div style="margin-top:12px;"><span class="label-tag tag-high">高优先级</span></div>
+                            </div>
+                            <div class="priority-card">
+                                <h4>第二优先</h4>
+                                <div class="priority-meta">中型单店 / 少量门店的生美与大健康机构</div>
+                                <p>它们有经营复杂度，也会关心客流、客单、员工训练与客户流失，但价格敏感度更高，卖点表达必须更直接，否则成交效率会偏低。</p>
+                                <div style="margin-top:12px;"><span class="label-tag tag-mid">中优先级</span></div>
+                            </div>
+                            <div class="priority-card">
+                                <h4>第三优先</h4>
+                                <div class="priority-meta">大型连锁 / 品牌客户</div>
+                                <p>预算更高、价值更大，但不会吃单店标准价，也不会轻易替换系统。更适合作为后续定制版、企业版或深度合作机会，而不是标准版主战场。</p>
+                                <div style="margin-top:12px;"><span class="label-tag tag-low">后置机会</span></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="pricing">
+                        <div class="section-kicker">Pricing</div>
+                        <div class="section-title">定价与商业模式启发</div>
+                        <div class="price-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>层级</th>
+                                        <th>适合客户</th>
+                                        <th>价格逻辑</th>
+                                        <th>会议启发</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>单店标准版</strong></td>
+                                        <td>中型单店、小型医美机构、生美中等规模门店</td>
+                                        <td>可保留 1980 左右的试用锚点，但要明确是标准版 / 进入价</td>
+                                        <td>1980 可以存在，但更像市场进入价，不应被讲成全客群最终价格</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>多店版</strong></td>
+                                        <td>3~10 家左右小连锁 / 同老板多店</td>
+                                        <td>按门店数、功能包、权限结构分层收费</td>
+                                        <td>会议里已经明确否定“一家店和一百家店同价”的逻辑</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>定制版 / 企业版</strong></td>
+                                        <td>大型连锁、品牌公司、产品公司</td>
+                                        <td>定制功能费 + 智能体定制费 + 可能的部署 / 用量拆分</td>
+                                        <td>大客户更关心系统如何接入、如何定制、如何按规模收费，不会直接接受单店逻辑</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="body-paragraph" style="margin-top: 14px;"><strong>关键提醒：</strong> 不要再把 1980/月 讲成长期标准答案。它更像单店试点价格，而不是完整商业模型。</p>
+                    </section>
+
+                    <section class="section-card" id="med-entry">
+                        <div class="section-kicker">Med-Aesthetics Entry</div>
+                        <div class="section-title">医美切入策略草案</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>为什么先从医美切</h4>
+                                <div class="signal-meta">不是最大市场，但更可能先成交</div>
+                                <p>普通生美小店虽然数量大，但认知弱、预算弱、成交慢。小型单体医美机构的问题更尖锐：售后回访、投诉跟踪、满意度管理、客服成本都是真痛点，所以更适合拿来验证“AI经营助手层”的付费成立性。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>目标客户画像</h4>
+                                <div class="signal-meta">单体机构 / 轻医美 / 200~500 平</div>
+                                <p>重点不是头部医美集团，而是具备经营复杂度、每月固定开支高、但又没有成熟自研能力的小型单体机构。这类客户更容易接受“先加一个助理层，而不是替换系统”。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>第一刀卖什么</h4>
+                                <div class="signal-meta">医美客户经营助理</div>
+                                <p>不要一上来卖“完整 AI 经营班底”。第一刀更适合卖成：24 小时客户回访与售后跟进、顾客信息沉淀与需求识别、老板/店长经营提醒、基础销售与二次转化提示。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>为什么不是卖全系统</h4>
+                                <div class="signal-meta">先卖结果，不卖宏大叙事</div>
+                                <p>对机构来说，最容易感知价值的是“少漏客户、少出问题、少花客服成本、老板更省脑子”。如果一开始就讲全系统，会把销售周期拉长，也会让产品范围失控。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>核心卖点包</h4>
+                                <div class="signal-meta">先讲 3 件事</div>
+                                <p>先讲：少漏客户、少花人工、老板更省脑子。不要先讲全家桶，不要先讲平台，不要先讲复杂系统整合。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>30 秒销售话术</h4>
+                                <div class="signal-meta">先卖一个“客户经营助理”</div>
+                                <p>“你不用换系统，我先给你加一个 24 小时在线的客户经营助理，帮你做术后回访、客户反馈沉淀、老板提醒和二次跟进提示。”</p>
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top:24px;">初版定价结构草案</div>
+                        <div class="price-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>版本</th>
+                                        <th>建议价带</th>
+                                        <th>适合客户</th>
+                                        <th>建议能力范围</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>医美试点版</strong></td>
+                                        <td>1980 / 月</td>
+                                        <td>首批单体医美试点机构</td>
+                                        <td>客户回访智能体、基础客户沉淀、老板日报/周报、基础异常提醒</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>医美标准版</strong></td>
+                                        <td>2980 / 月</td>
+                                        <td>愿意持续使用并扩展能力的单体机构</td>
+                                        <td>更细客户分层、投诉/流失预警、更完整老板工作台、二次转化建议</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>多店医美版</strong></td>
+                                        <td>按门店数 / 功能包报价</td>
+                                        <td>3~10 家区域小连锁</td>
+                                        <td>跨店汇总、权限结构、多门店视角、必要时配合定制接入</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>定制版 / 企业版</strong></td>
+                                        <td>按需求定制</td>
+                                        <td>品牌连锁 / 机构公司 / 产品公司</td>
+                                        <td>功能定制、智能体定制、接口接入、用量逻辑拆分</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="strategy-grid" style="margin-top:24px;">
+                            <div class="split-card">
+                                <h4>30 秒销售话术</h4>
+                                <div class="split-meta">先卖一个“客户经营助理”</div>
+                                <p>你不用换系统，我先给你加一个 24 小时在线的客户经营助理，帮你做术后回访、客户反馈沉淀、老板提醒和二次跟进提示。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>3 分钟销售表达</h4>
+                                <div class="split-meta">按“已有系统 → 最大损失 → 助理层 → 先试点”讲</div>
+                                <p>先讲客户不是没有系统，而是系统不会主动经营；再讲最大损失不是工具费，而是客户流失、售后没跟上、反馈没沉淀、老板还得自己盯；然后讲灵谋不是替换系统，而是加一个会工作的客户经营助理；最后收口到先试点，不要求一上来改全店系统。</p>
+                            </div>
+                        </div>
+
+                        <div class="strategy-grid" style="margin-top:24px;">
+                            <div class="split-card">
+                                <h4>30 天验证路径</h4>
+                                <div class="split-meta">先做小闭环，不做大铺量</div>
+                                <p>建议先筛 3~5 家单体医美机构，只验证客服回访、客户反馈沉淀、老板提醒和二次跟进价值。重点看 4 个指标：响应率、持续互动/回店比例、老板使用频率、续费/继续试用意愿。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>风险提醒</h4>
+                                <div class="split-meta">别吹成全系统和医疗建议系统</div>
+                                <p>不要一上来卖成“全系统”，也不要让客户误解成你在替代医疗判断。你现在更适合卖“客户经营助理”，而不是“医疗决策系统”。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="alignment">
+                        <div class="section-kicker">Alignment</div>
+                        <div class="section-title">与灵谋既有策略的关系</div>
+                        <div class="strategy-grid">
+                            <div class="split-card">
+                                <h4>这次交流强化了什么</h4>
+                                <div class="split-meta">长期方向被进一步验证</div>
+                                <p>它强化了灵谋长期文档里原本就成立的主线：老板视角、AI经营班底、主动推送、长期记忆、客户承接与经营建议联动。换句话说，这次交流不是推翻方向，而是证明方向能被行业理解。</p>
+                            </div>
+                            <div class="split-card">
+                                <h4>这次交流没有改变什么</h4>
+                                <div class="split-meta">当前首发仍然必须收口</div>
+                                <p>它不等于当前首发MVP已经从内容策划官切到医美大系统，也不等于现在立刻要做连锁系统替代。正确理解是：这次交流补强了长期垂直场景和商业化路径，而不是改写当前首发边界。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="actions">
+                        <div class="section-kicker">Actions</div>
+                        <div class="section-title">建议的下一步动作</div>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <h4>先验证 3~5 家单体医美机构</h4>
+                                <div class="signal-meta">验证最强痛点是否真愿意付费</div>
+                                <p>不要一上来铺太广。先验证客服、回访、投诉跟进、老板看板这些场景，看看哪一块最容易形成付费与复购。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>准备 2~3 档价格表达</h4>
+                                <div class="signal-meta">避免继续只有一个 1980 口径</div>
+                                <p>至少要能同时说清单店标准版、多店版、定制版。哪怕先是销售表达，也要先把结构搭出来。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>找行业顾问 / 操盘手过系统</h4>
+                                <div class="signal-meta">不是技术评审，是落地评审</div>
+                                <p>让对方直接指出哪些模块没价值、哪些表达不打客户、哪些流程最容易卡死。这一步比继续脑补功能更重要。</p>
+                            </div>
+                            <div class="signal-card">
+                                <h4>继续坚持首发收口</h4>
+                                <div class="signal-meta">长期方向更清楚，不等于立刻摊开做</div>
+                                <p>这次交流让医美和老板工作台方向更清楚，但不代表现在就把所有长期模块同时开工。必须先验证一刀，再放大。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section-card" id="quotes">
+                        <div class="section-kicker">Quotes</div>
+                        <div class="section-title">关键原话摘录（整理后）</div>
+                        <div class="signal-grid">
+                            <div class="quote-card">
+                                <blockquote>不是说需要再去换系统。我的核心不是让你把经营系统直接换了，而是给你做门店经营的超级赋能。</blockquote>
+                                <div class="quote-source">对应主题：产品定位 / 助手层</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>以前门店系统是APP，你自己搜。现在这个是agent，是主动推送，主动告诉你，主动给你做分析。</blockquote>
+                                <div class="quote-source">对应主题：主动式智能体</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>老板每天早上一打开手机，给到他的是当天的门店情况、重点客户、目标和待办。</blockquote>
+                                <div class="quote-source">对应主题：老板工作台</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>24小时智能客服会不停服务客户，长期互动，了解客户，再把这些信息回传到后台。</blockquote>
+                                <div class="quote-source">对应主题：客户承接 / 长期记忆</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>一家门店和100家门店都收1980，这肯定不行。</blockquote>
+                                <div class="quote-source">对应主题：定价模型</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>我反而觉得医美机构愿意为这个买单的可能性更大。</blockquote>
+                                <div class="quote-source">对应主题：优先客群</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>要找真正懂行业、懂落地的人来帮你看这套系统到底能不能跑得通。</blockquote>
+                                <div class="quote-source">对应主题：行业专家评审</div>
+                            </div>
+                            <div class="quote-card">
+                                <blockquote>长期方向没问题，但要有最核心的一两个卖点能超越对手。</blockquote>
+                                <div class="quote-source">对应主题：收口与竞争策略</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                            <div class="pulse-dot"></div>
+                            <div style="font-size:14px; font-weight:700; color:#fff;">老板视角解读</div>
+                        </div>
+                        <p><strong>高确定性结论：</strong> 这次交流最有价值的不是证明灵谋要做更多，而是证明灵谋必须更清楚地把自己定义成“垂直行业 AI 经营助手层”。</p>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>最值得先验证：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>单体医美机构的客服 / 回访场景</li>
+                                <li>老板每天收到的主动推送价值</li>
+                                <li>客户持续互动后的转化提升</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <p><strong>当前不要做的误判：</strong></p>
+                            <ul class="bullet-list" style="margin-top:8px; padding-left:18px;">
+                                <li>把助手层写成系统替换</li>
+                                <li>把医美机会写成MVP已转向</li>
+                                <li>继续拿 1980 当全客群标准价</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-card footer-note">
+                        这页负责把这次交流一次性压成完整策略包：会议信号、产品判断、医美切入、卖点、定价、试点、风险和下一步。它不是新的首发方案，也不是最终商业定价稿。
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>模式选择 - 灵谋AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+    .shell { width:min(1200px, 100%); }
+    .hero { margin-bottom:24px; }
+    .hero h1 { font-size:34px; margin-bottom:10px; }
+    .hero p { color:var(--text-muted); line-height:1.8; }
+    .modes { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .mode-card { min-height:320px; padding:28px; border-radius:24px; border:1px solid var(--card-border); background:rgba(255,255,255,0.03); display:flex; flex-direction:column; justify-content:space-between; transition:transform .2s,border-color .2s,box-shadow .2s; text-decoration:none; color:#fff; }
+    .mode-card:hover { transform:translateY(-4px); border-color:rgba(0,229,255,.35); box-shadow:0 18px 40px rgba(0,0,0,.25); }
+    .mode-card.admin { background:linear-gradient(180deg, rgba(179,0,255,.12), rgba(255,255,255,.03)); }
+    .mode-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .mode-title { font-size:24px; font-weight:800; }
+    .mode-desc { color:var(--text-muted); line-height:1.8; margin-top:12px; }
+    .mode-list { margin-top:20px; display:flex; flex-wrap:wrap; gap:10px; }
+    .mode-chip { padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:12px; }
+    .mode-chip.admin { background:rgba(179,0,255,.12); border-color:rgba(179,0,255,.22); }
+    .enter { margin-top:22px; display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:12px; background:linear-gradient(90deg,var(--primary),#0099ff); color:#000; font-weight:800; width:max-content; }
+    .admin .enter { background:linear-gradient(90deg,var(--secondary),#7c3aed); color:#fff; }
+    .subnote { margin-top:16px; color:var(--text-muted); font-size:12px; }
+    @media (max-width: 900px) { .modes { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <div class="page-title" style="margin-bottom:10px;">灵谋 AI · 入口选择</div>
+      <h1>先选工作台，再进入对应模式</h1>
+      <p>商家端负责门店经营动作与业务结果；平台管理端负责知识、提示词、智能体、记忆、客服接管与系统治理。</p>
+    </div>
+
+    <div class="modes">
+      <a class="mode-card" href="场景演示_老板端总控.html">
+        <div>
+          <div class="mode-head">
+            <div class="mode-title">商家工作台</div>
+            <div class="pulse-dot"></div>
+          </div>
+          <div class="mode-desc">给老板、店长、门店操作者使用。跑门店分析、IP 打造、沙龙方案、历史结果等业务流程。</div>
+          <div class="mode-list">
+            <span class="mode-chip">今日工作台</span>
+            <span class="mode-chip">门店分析</span>
+            <span class="mode-chip">IP 打造</span>
+            <span class="mode-chip">沙龙策划</span>
+            <span class="mode-chip">历史结果</span>
+            <span class="mode-chip">智能客服接管</span>
+          </div>
+        </div>
+        <div>
+          <div class="enter">进入商家工作台 →</div>
+          <div class="subnote">业务流程优先，强调对话推进与结果沉淀。</div>
+        </div>
+      </a>
+
+      <a class="mode-card admin" href="场景演示_平台管理台.html">
+        <div>
+          <div class="mode-head">
+            <div class="mode-title">平台管理台</div>
+            <div class="pulse-dot" style="background:var(--secondary); box-shadow:0 0 10px var(--secondary);"></div>
+          </div>
+          <div class="mode-desc">给公司内部管理员、平台运营、知识与客服运营人员使用。管知识、管提示词、管智能体、管记忆、管权限、管客诉接管。</div>
+          <div class="mode-list">
+            <span class="mode-chip admin">知识与提示词</span>
+            <span class="mode-chip admin">智能体与工作流</span>
+            <span class="mode-chip admin">客服运营</span>
+            <span class="mode-chip admin">记忆与上下文</span>
+            <span class="mode-chip admin">权限审计</span>
+          </div>
+        </div>
+        <div>
+          <div class="enter">进入平台管理台 →</div>
+          <div class="subnote">治理优先，强调配置、发布、审计、接管与回溯。</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

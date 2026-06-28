@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>平台管理台 - 灵谋AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-badge">A</div>
+      <div>
+        <div class="admin-brand-title">灵谋 AI</div>
+        <div class="admin-brand-sub">平台管理台</div>
+      </div>
+    </div>
+
+    <nav class="admin-nav" id="admin-nav">
+      <button class="admin-nav-item active" data-panel="overview">平台总览</button>
+      <button class="admin-nav-item" data-panel="knowledge">知识与提示词</button>
+      <button class="admin-nav-item" data-panel="workflow">智能体与工作流</button>
+      <button class="admin-nav-item" data-panel="customer-service">客服运营与接管</button>
+      <button class="admin-nav-item" data-panel="memory">记忆与上下文</button>
+      <button class="admin-nav-item" data-panel="org">组织 / 权限 / 审计</button>
+      <button class="admin-nav-item" data-panel="support">运行支持</button>
+    </nav>
+
+    <div class="admin-footer">
+      <div>当前管理员：平台运营组</div>
+      <div style="margin-top:6px; color:#c4b5fd;">治理中心 · 版本与审计可追溯</div>
+      <a class="admin-back" href="场景演示_模式选择.html">返回入口页 →</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <div class="admin-page-title" id="admin-title">平台总览</div>
+        <div class="admin-page-sub">管理知识、提示词、智能体、客服接管、记忆上下文与权限审计</div>
+      </div>
+      <div class="admin-header-actions">
+        <button class="admin-action ghost" onclick="lmDB.reset()">重置演示数据</button>
+        <button class="admin-action">发布检查</button>
+      </div>
+    </header>
+
+    <section class="admin-overview" id="admin-overview">
+      <div class="admin-metric"><span>活跃门店</span><strong id="m-active-stores">0</strong></div>
+      <div class="admin-metric"><span>活跃智能体</span><strong id="m-total-agents">0</strong></div>
+      <div class="admin-metric"><span>知识 / 提示词</span><strong id="m-prompts">0</strong></div>
+      <div class="admin-metric"><span>待处理问题</span><strong id="m-issues">0</strong></div>
+      <div class="admin-metric"><span>客服接管</span><strong id="m-escalations">0</strong></div>
+      <div class="admin-metric"><span>记忆快照</span><strong id="m-snapshots">0</strong></div>
+    </section>
+
+    <section class="admin-workspace">
+      <div id="panel-overview" class="panel active"></div>
+      <div id="panel-knowledge" class="panel"></div>
+      <div id="panel-workflow" class="panel"></div>
+      <div id="panel-customer-service" class="panel"></div>
+      <div id="panel-memory" class="panel"></div>
+      <div id="panel-org" class="panel"></div>
+      <div id="panel-support" class="panel"></div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const adminNav = document.getElementById('admin-nav');
+    const adminTitle = document.getElementById('admin-title');
+    const panels = document.querySelectorAll('.panel');
+    const db = () => lmDB.get();
+
+    function money(v) {
+      return `¥${Number(v).toLocaleString('zh-CN')}`;
+    }
+
+    function metricCard(label, value, hint, tone = '') {
+      return `<div class="admin-card ${tone}"><div class="admin-card-label">${label}</div><div class="admin-card-value">${value}</div><div class="admin-card-hint">${hint}</div></div>`;
+    }
+
+    function table(rows, headers) {
+      const head = headers.map(h => `<th>${h}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+      return `<table class="admin-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function progressList(items) {
+      return `<div class="admin-list">${items.map(item => `<div class="admin-list-item"><span>${item.name}</span><span class="chip ${item.status === '运行中' || item.status === '已开通' || item.status === '可用' ? 'ok' : item.status === '待审核' ? 'warn' : ''}">${item.status}</span></div>`).join('')}</div>`;
+    }
+
+    function setActive(panel) {
+      panels.forEach(p => p.classList.toggle('active', p.id === `panel-${panel}`));
+      [...adminNav.querySelectorAll('.admin-nav-item')].forEach(btn => btn.classList.toggle('active', btn.dataset.panel === panel));
+    }
+
+    function renderOverview() {
+      const data = db();
+      const p = data.admin.platformOverview;
+      document.getElementById('m-active-stores').textContent = p.activeStores;
+      document.getElementById('m-total-agents').textContent = p.totalAgents;
+      document.getElementById('m-prompts').textContent = p.publishedPrompts;
+      document.getElementById('m-issues').textContent = p.pendingIssues;
+      document.getElementById('m-escalations').textContent = data.admin.customerServiceEscalations.reduce((a, b) => a + b.count, 0);
+      document.getElementById('m-snapshots').textContent = p.memorySnapshots;
+
+      document.getElementById('panel-overview').innerHTML = `
+        <div class="grid-2">
+          ${metricCard('平台健康度', '稳定', '知识、工作流、客服接管、记忆模块均有状态看板', 'good')}
+          ${metricCard('最近发布', '客服回复策略 v0.9', '待审核，未正式发布到全部门店', 'warn')}
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">平台关键资产</div>
+            ${table([
+              ['知识与提示词', `${data.admin.knowledgePrompts.length} 套`, '含知识库、提示词、版本、发布状态'],
+              ['智能体与工作流', `${data.admin.agentWorkflows.length} 个`, '含运行态、版本、节点数'],
+              ['客服运营与接管', `${data.admin.customerServiceEscalations.length} 类`, '含升级规则、接管队列、闭环记录'],
+              ['记忆与上下文', `${data.admin.memoryContexts.length} 条`, '含门店快照、会话沉淀、归档记录']
+            ], ['模块', '数量', '说明'])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">最近问题与待办</div>
+            ${progressList([
+              { name: '知识库「客服回复策略」等待审核', status: '待审核' },
+              { name: '王女士客诉闭环已归档', status: '已归档' },
+              { name: '初颜抗衰管理中心门店配置待补全', status: '待处理' }
+            ])}
+          </div>
+        </div>`;
+    }
+
+    function renderKnowledge() {
+      const data = db().admin.knowledgePrompts;
+      document.getElementById('panel-knowledge').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">知识与提示词资产</div>
+            ${table(data.map(item => [item.name, item.type, `<span class="chip ${item.status === '启用中' ? 'ok' : 'warn'}">${item.status}</span>`, item.version, item.updatedAt, item.scope]), ['名称', '类型', '状态', '版本', '更新时间', '范围'])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">提示词发布与版本</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>客服回复策略库 v0.9</span><span class="chip warn">待审核</span></div>
+              <div class="admin-list-item"><span>门店诊断规则库 v3.1</span><span class="chip ok">启用中</span></div>
+              <div class="admin-list-item"><span>IP 方法论与人设定位库 v2.4</span><span class="chip ok">启用中</span></div>
+              <div class="admin-list-item"><span>沙龙主题库与邀约模板 v1.8</span><span class="chip ok">启用中</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderWorkflow() {
+      const data = db().admin.agentWorkflows;
+      document.getElementById('panel-workflow').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">智能体与工作流</div>
+            ${table(data.map(item => [item.name, item.version, `<span class="chip ${item.status === '运行中' ? 'ok' : item.status === '待发布' ? 'warn' : ''}">${item.status}</span>`, `${item.nodes} 节点`, item.lastRun, item.owner]), ['名称', '版本', '状态', '节点', '最近运行', '负责人'])}
+            <a class="admin-back" href="智能体工作流管理.html" style="margin-top:12px;">打开独立管理页 →</a>
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">运行态摘要</div>
+            ${progressList([
+              { name: '门店分析智能体：支持导入/校验/诊断', status: '运行中' },
+              { name: 'IP 打造智能体：支持采集/定位卡/计划', status: '运行中' },
+              { name: '客服接管工作流：支持升级/派单/闭环', status: '运行中' },
+              { name: '沙龙智能体：等待下一轮发布', status: '待发布' }
+            ])}
+          </div>
+        </div>`;
+;
+    }
+
+    function renderCustomerService() {
+      const data = db().admin;
+      document.getElementById('panel-customer-service').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">客服运营与接管</div>
+            ${table(data.customerServiceConfigs.map(item => [item.store, item.channel, `<span class="chip ${item.status === '已绑定' ? 'ok' : 'warn'}">${item.status}</span>`, item.replyModel, item.manualThreshold]), ['门店', '渠道', '状态', '回复模型', '人工升级阈值'])}
+            <a class="admin-back" href="客服运营与人工接管管理.html" style="margin-top:12px;">打开独立管理页 →</a>
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">升级规则与人工接管</div>
+            ${table(data.customerServiceEscalations.map(item => [item.name, item.severity, item.autoAction, item.latest, item.count]), ['场景', '等级', '自动动作', '最近触发', '次数'])}
+          </div>
+        </div>
+        <div class="admin-grid-2" style="margin-top:16px;">
+          <div class="admin-card">
+            <div class="admin-section-title">人工接管队列</div>
+            ${table(data.customerServiceHandoffs.map(item => [item.customer, item.store, item.assignee, item.reason, `<span class="chip ${item.status === '已接管' ? 'ok' : ''}">${item.status}</span>`, item.time]), ['客户', '门店', '接管人', '原因', '状态', '时间'])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">知识命中与回复优化</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>高频问题：位置 / 停车 / 术后注意</span><span class="chip ok">自动应答</span></div>
+              <div class="admin-list-item"><span>敏感问题：退款 / 毁容 / 投诉</span><span class="chip warn">直接升级</span></div>
+              <div class="admin-list-item"><span>主动要人工：立即转老板娘/店长</span><span class="chip warn">人工接管</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderMemory() {
+      const data = db().admin.memoryContexts;
+      document.getElementById('panel-memory').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">记忆与上下文</div>
+            ${table(data.map(item => [item.name, item.type, `<span class="chip ${item.status === '可用' ? 'ok' : 'warn'}">${item.status}</span>`, item.period, item.summary]), ['名称', '类型', '状态', '时间', '说明'])}
+            <a class="admin-back" href="记忆上下文管理.html" style="margin-top:12px;">打开独立管理页 →</a>
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">上下文结构</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>门店快照 → 供沙龙推荐与客服判断引用</span><span class="chip ok">可复用</span></div>
+              <div class="admin-list-item"><span>会话沉淀 → 供智能体续聊与纠错</span><span class="chip ok">可复用</span></div>
+              <div class="admin-list-item"><span>人工接管记录 → 供客服闭环与审计</span><span class="chip ok">可复用</span></div>
+            </div>
+          </div>
+        </div>`;
+;
+    }
+
+    function renderOrg() {
+      const data = db().admin.orgPermissionAudit;
+      document.getElementById('panel-org').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">组织 / 权限 / 审计</div>
+            ${table(data.map(item => [item.name, item.role, item.owner, `<span class="chip ${item.status === '已授权' || item.status === '已开通' ? 'ok' : 'warn'}">${item.status}</span>`, item.lastChange, item.audit]), ['名称', '角色', '负责人', '状态', '最近变更', '审计范围'])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">授权与隔离规则</div>
+            <div class="admin-list">
+              <div class="admin-list-item"><span>商家端只看自己的门店、快照、历史产物</span><span class="chip ok">隔离</span></div>
+              <div class="admin-list-item"><span>平台运营可看知识、提示词、工作流与客服接管</span><span class="chip ok">授权</span></div>
+              <div class="admin-list-item"><span>敏感操作保留审计记录</span><span class="chip warn">留痕</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderSupport() {
+      const data = db();
+      document.getElementById('panel-support').innerHTML = `
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-section-title">导入任务</div>
+            ${table(data.admin.importJobs.map(item => [item.shop, item.batch, item.source, item.status, item.updatedAt]), ['门店', '批次', '来源', '状态', '更新时间'])}
+          </div>
+          <div class="admin-card">
+            <div class="admin-section-title">规则与纠错</div>
+            ${table(data.admin.rules.map(item => [item.label, item.value, item.scope]), ['规则', '值', '范围'])}
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderKnowledge();
+      renderWorkflow();
+      renderCustomerService();
+      renderMemory();
+      renderOrg();
+      renderSupport();
+    }
+
+    adminNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.admin-nav-item');
+      if (!btn) return;
+      adminTitle.textContent = btn.textContent.trim();
+      setActive(btn.dataset.panel);
+    });
+
+    window.addEventListener('lmDB_updated', renderAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setActive('overview');
+    });
+  </script>
+</body>
+</html>
